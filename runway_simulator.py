@@ -126,7 +126,7 @@ def compute_baseline_metrics(expenses: List[dict]) -> Dict[str, Any]:
 
     return {
         "total_spend": round(total_spend, 2),
-        "monthly_burn": round(avg_monthly_burn, 2),
+        "monthly_burn": round(avg_monthly_burn),
         "months_analyzed": months_count,
         "category_burn": cat_burn,
         "top_categories": top_categories,
@@ -362,8 +362,8 @@ def simulate_runway(
         "results": {
             "baseline_runway_months": "∞" if math.isinf(baseline_runway_months) else f"{baseline_runway_months} mo",
             "simulated_runway_months": "Growing (Safe)" if math.isinf(simulated_runway_months) else f"{simulated_runway_months} mo",
-            "baseline_runway_raw": baseline_runway_months,
-            "simulated_runway_raw": simulated_runway_months,
+            "baseline_runway_raw": 999.0 if math.isinf(baseline_runway_months) else baseline_runway_months,
+            "simulated_runway_raw": 999.0 if math.isinf(simulated_runway_months) else simulated_runway_months,
             "runway_delta_str": runway_delta_str,
             "runway_delta_val": runway_delta_val,
             "baseline_zero_date": baseline_zero_date,
@@ -373,7 +373,7 @@ def simulate_runway(
             "final_cash_balance": simulated_balances[-1],
         },
         "charts": {
-            "trajectory_html": fig_trajectory.to_html(full_html=False, include_plotlyjs="cdn"),
+            "trajectory_html": fig_trajectory.to_html(full_html=False, include_plotlyjs=False),
             "cashflow_html": fig_cashflow.to_html(full_html=False, include_plotlyjs=False),
         },
     }
@@ -385,7 +385,8 @@ def generate_cfo_strategic_advisory(
     gemini_client=None,
 ) -> str:
     """
-    Generate personal/household financial guidance and actionable money-saving advice.
+    Generate personal/household financial guidance as concise, high-impact bullet points.
+    Saves tokens and makes insights immediately actionable and easy to read.
     """
     inputs = simulation.get("inputs", {})
     results = simulation.get("results", {})
@@ -395,69 +396,72 @@ def generate_cfo_strategic_advisory(
         f"{c['category']} (₹{c['total']:,.0f}, {c['share_pct']}%)" for c in top_cats[:3]
     ) or "General Expenses"
 
+    monthly_income = inputs.get("monthly_income", 0.0)
+    income_change = inputs.get("income_change_pct", 0.0)
+    effective_income = monthly_income * (1.0 + (income_change / 100.0))
+    monthly_expenses = inputs.get("baseline_monthly_expenses", 30000.0)
+    expense_cut = inputs.get("expense_cut_pct", 0.0)
+    extra_monthly = inputs.get("extra_monthly_expense", 0.0)
+    effective_expense = (monthly_expenses * (1.0 - (expense_cut / 100.0))) + extra_monthly
+    monthly_net = effective_income - effective_expense
+
     prompt = f"""
-You are a friendly yet prudent Personal AI Financial Advisor & Household CFO.
-You are helping an individual / family understand their financial survival runway and savings safety net.
+You are an expert Personal CFO.
+Provide an ultra-concise, high-impact financial runway advisory strictly as 4-5 bullet points in clean HTML (an unordered list <ul> with <li> tags).
+Each bullet must begin with a bold takeaway header (e.g. <b>Runway Health:</b>, <b>Top Outflow Driver:</b>, <b>Targeted Cut:</b>, <b>Emergency Reserve Goal:</b>, <b>Cashflow Action:</b>).
+Keep each bullet strictly to 1-2 concise sentences. Do NOT output headings, paragraphs, introductions, or disclaimers.
 
 Financial Data:
-- Bank Savings & Emergency Fund: ₹{inputs.get('savings_balance', 0):,.2f}
-- Average Monthly Living Expenses: ₹{inputs.get('baseline_monthly_expenses', 0):,.2f}
-- Monthly Inflow (Salary / Freelance / Business): ₹{inputs.get('monthly_income', 0):,.2f}
-- Expected Income Change: {inputs.get('income_change_pct', 0)}%
-- Target Expense Cut: {inputs.get('expense_cut_pct', 0)}%
+- Liquid Savings Reserve: ₹{inputs.get('savings_balance', 0):,.0f}
+- Effective Monthly Inflow: ₹{effective_income:,.0f}
+- Effective Monthly Living Outflow: ₹{effective_expense:,.0f}
+- Monthly Net Cashflow: ₹{monthly_net:+,.0f}/mo
 - Simulated Runway: {results.get('simulated_runway_months')} (Depletion Date: {results.get('simulated_zero_date')})
 - Top Expense Categories: {cat_summary}
-
-Formatting Rules:
-1. Respond in clean, valid HTML (do NOT use Markdown asterisks or hash symbols).
-2. Keep the tone encouraging, empathetic, realistic, and practical for an everyday person or household.
-3. Structure your response into:
-   - <h3>Household Financial Health Check</h3> (<p>)
-   - <h3>3 Practical Ways to Stretch Your Savings</h3> (<ul> with <li> detailing concrete steps based on their categories)
-   - <h3>Next Safety Milestone</h3> (<p> highlighting the recommended 6-month emergency buffer amount)
 """
 
     if gemini_client:
         try:
+            from google.genai import types
+            config = types.GenerateContentConfig(max_output_tokens=350, temperature=0.2)
             response = gemini_client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-2.5-flash-lite",
                 contents=prompt,
+                config=config,
             )
             if response and response.text:
-                return response.text
+                clean_text = response.text.strip()
+                if "<ul>" in clean_text:
+                    return clean_text
+                return f"<ul class='cfo-bullet-list'>{clean_text}</ul>"
         except Exception as exc:
             print(f"⚠️ Gemini advisory call failed: {exc}")
 
-    # Fallback advisory
-    runway_val = results.get("simulated_runway_raw")
+    # Fallback bullet-point advisory
     zero_date = results.get("simulated_zero_date")
-    top_cat_1 = top_cats[0]["category"] if len(top_cats) > 0 else "Daily Discretionary Spend"
+    top_cat_1 = top_cats[0]["category"] if len(top_cats) > 0 else "Primary Daily Living"
+    top_cat_1_share = top_cats[0]["share_pct"] if len(top_cats) > 0 else 50.0
     top_cat_2 = top_cats[1]["category"] if len(top_cats) > 1 else "Subscriptions & Shopping"
     monthly_exp = inputs.get("baseline_monthly_expenses", 30000)
     target_6mo = monthly_exp * 6
 
     if results.get("is_self_sustaining"):
-        summary_text = (
-            "Great news! Your monthly income exceeds your modeled spending, meaning your savings are "
-            "<b>actively growing every month</b> rather than depleting."
+        health_bullet = (
+            "<b>Runway Health:</b> Inflow exceeds monthly modeled spending, meaning your savings "
+            f"are <b>actively growing by ₹{monthly_net:,.0f}/month</b> without depleting your reserves."
         )
     else:
-        summary_text = (
-            f"Based on your current spending, your emergency fund provides <b>{results.get('simulated_runway_months')}</b> "
-            f"of financial runway (estimated zero-cash date: <b>{zero_date}</b>). Stretching this buffer protects you from unexpected life events."
+        health_bullet = (
+            f"<b>Runway Health:</b> Current liquid reserves provide <b>{results.get('simulated_runway_months')}</b> "
+            f"of survival buffer with an estimated zero-cash horizon of <b>{zero_date}</b>."
         )
 
     return f"""
-    <h3>Household Financial Health Check</h3>
-    <p>{summary_text} The golden rule of personal finance is maintaining at least <b>6 months of essential living expenses</b> in an accessible liquid account.</p>
-
-    <h3>3 Practical Ways to Stretch Your Savings</h3>
-    <ul>
-        <li><b>Trim {top_cat_1}:</b> This is currently your highest expense area. Reducing non-essential purchases here by even 10–15% can add weeks of financial buffer.</li>
-        <li><b>Audit {top_cat_2}:</b> Cancel recurring digital subscriptions, gym memberships, or dining out habits that you haven't actively used in the last 30 days.</li>
-        <li><b>Automate Savings First:</b> Move 10–20% of your incoming income to a separate high-interest savings or liquid fund on the day it arrives before discretionary spending begins.</li>
+    <ul class="cfo-bullet-list">
+        <li>{health_bullet}</li>
+        <li><b>Top Outflow Driver:</b> {top_cat_1} represents your highest spending area ({top_cat_1_share:.1f}% of total). Trimming 10–15% here extends your safety buffer immediately.</li>
+        <li><b>Targeted Cut:</b> Audit recurring charges in {top_cat_2} to eliminate unused memberships, dining surplus, and digital subscriptions.</li>
+        <li><b>Emergency Reserve Goal:</b> Aim for a liquid 6-month safety net of <b>₹{target_6mo:,.0f}</b> to remain fully insulated against unexpected life disruptions.</li>
+        <li><b>Cashflow Habit:</b> Automate transfer of 15% of your incoming paycheck to a separate high-yield emergency account before starting discretionary spend.</li>
     </ul>
-
-    <h3>Next Safety Milestone</h3>
-    <p>Aim to build a 6-month safety net of <b>₹{target_6mo:,.0f}</b>. Once reached, you'll have complete peace of mind against sudden job changes or emergencies.</p>
     """

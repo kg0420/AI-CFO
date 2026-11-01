@@ -236,6 +236,77 @@
   .export-btn:active{ transform:scale(.98); }
   .export-btn svg{ width:15px; height:15px; }
 
+  /* ---------- scope switcher bar ---------- */
+  .scope-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 8px 14px;
+    margin-bottom: 26px;
+  }
+  .scope-toggle-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .scope-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-decoration: none;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all .2s ease;
+  }
+  .scope-btn:hover {
+    color: var(--ink);
+    background: var(--paper-card);
+    border-color: var(--line);
+  }
+  .scope-btn.active {
+    background: var(--forest);
+    color: #F3F1E3;
+    border-color: var(--forest);
+    box-shadow: 0 2px 8px rgba(32, 64, 47, 0.2);
+  }
+  .scope-badge {
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    background: rgba(0,0,0,0.07);
+  }
+  .scope-btn.active .scope-badge {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+  }
+  .current-file-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 6px var(--mint);
+  }
+
   /* ---------- section framing ---------- */
   section{ margin-bottom:42px; }
   .section-title{
@@ -562,8 +633,20 @@
   <!-- Header -->
   <div class="head">
     <div>
-      <div class="eyebrow">aiCFO · Ledger Report</div>
-      <h1>Financial Analysis Report</h1>
+      <div class="eyebrow">
+        {% if scope == 'current' %}
+          aiCFO · Current Receipt Analysis
+        {% else %}
+          aiCFO · Master Ledger Report
+        {% endif %}
+      </div>
+      <h1>
+        {% if scope == 'current' %}
+          Receipt Analysis Report
+        {% else %}
+          Financial Analysis Report
+        {% endif %}
+      </h1>
       <div class="meta" id="report-date">Generated —</div>
     </div>
     <div style="display: flex; gap: 8px; align-items: center;" class="no-print">
@@ -583,15 +666,42 @@
     </div>
   </div>
 
+  <!-- SCOPE SWITCHER BAR -->
+  <div class="scope-nav-bar no-print">
+    <div class="scope-toggle-group">
+      {% if has_current_batch %}
+      <a href="/reports?scope=current{% if active_batch_id %}&batch_id={{ active_batch_id }}{% endif %}"
+         class="scope-btn {% if scope == 'current' %}active{% endif %}">
+        <span class="scope-icon">⚡</span>
+        <span class="scope-label">Current Receipt Analysis</span>
+        <span class="scope-badge">₹{{ "%.2f"|format(current_spent) }}</span>
+      </a>
+      {% endif %}
+      <a href="/reports?scope=all{% if active_batch_id %}&batch_id={{ active_batch_id }}{% endif %}"
+         class="scope-btn {% if scope == 'all' %}active{% endif %}">
+        <span class="scope-icon">📊</span>
+        <span class="scope-label">All-Time Historical Ledger</span>
+        <span class="scope-badge">{{ all_time_count }} entries · ₹{{ "%.2f"|format(all_time_spent) }}</span>
+      </a>
+    </div>
+
+    {% if scope == 'current' and current_batch_filename %}
+    <div class="current-file-indicator">
+      <span class="indicator-dot"></span>
+      <span>Receipt Document: <b>{{ current_batch_filename }}</b></span>
+    </div>
+    {% endif %}
+  </div>
+
   <!-- Executive Summary KPI Cards -->
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Total Spend Recorded</div>
+      <div class="kpi-label">{% if scope == 'current' %}Current Receipt Spend{% else %}Total Spend Recorded{% endif %}</div>
       <div class="kpi-val">₹{{ "%.2f"|format(total_spent) }}</div>
-      <div class="kpi-sub">Across all ledger entries</div>
+      <div class="kpi-sub">{% if scope == 'current' %}Current uploaded receipt/batch{% else %}Across all ledger entries{% endif %}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Ledger Volume</div>
+      <div class="kpi-label">{% if scope == 'current' %}Documents Analyzed{% else %}Ledger Volume{% endif %}</div>
       <div class="kpi-val">{{ metrics.total_entries if metrics else expenses|length }}</div>
       <div class="kpi-sub">{{ metrics.ai_processed if metrics else 0 }} OCR Invoices · {{ metrics.human_manual if metrics else 0 }} Manual</div>
     </div>
@@ -609,7 +719,7 @@
     <div class="kpi-card">
       <div class="kpi-label">Audit Status</div>
       <div class="kpi-val" style="color: var(--mint);">✓ Balanced</div>
-      <div class="kpi-sub">Reconciled to Vault storage</div>
+      <div class="kpi-sub">{% if scope == 'current' %}Current Receipt Verified{% else %}Reconciled to Vault storage{% endif %}</div>
     </div>
   </div>
 
@@ -617,7 +727,7 @@
   <section>
     <div class="section-title">
       <span class="tag">FIN-01</span>
-      <h2>Financial Visualizations</h2>
+      <h2>{% if scope == 'current' %}Receipt Visualizations{% else %}Financial Visualizations{% endif %}</h2>
     </div>
 
     <div class="chart-grid">
@@ -672,7 +782,7 @@
   <section class="page-break">
     <div class="section-title">
       <span class="tag">FIN-03</span>
-      <h2>Extracted Ledger</h2>
+      <h2>{% if scope == 'current' %}Extracted Receipt Items{% else %}Extracted Ledger{% endif %}</h2>
     </div>
     <div class="ledger-wrap">
       <table id="ledger-table">
@@ -807,7 +917,7 @@
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: message })
+        body: JSON.stringify({ message: message, batch_id: '{{ active_batch_id or "" }}', scope: '{{ scope or "current" }}' })
       });
 
       const data = await response.json();

@@ -86,11 +86,15 @@ TEMP_UPLOAD_DIR.mkdir(
     exist_ok=True,
 )
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///./data/users.db"
+SQLALCHEMY_DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./data/users.db")
+if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
+    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+connect_args = {"check_same_thread": False} if SQLALCHEMY_DATABASE_URL.startswith("sqlite") else {}
 
 # Create database engine
 engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+    SQLALCHEMY_DATABASE_URL, connect_args=connect_args
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -170,8 +174,16 @@ async def register(
     password: str = Form(...),
     db: Session = Depends(get_db)
 ):
-    # Check if user already exists in the database
-    existing_user = db.query(User).filter(User.username == username).first()
+    clean_username = username.strip()
+    if not clean_username:
+        return templates.TemplateResponse(
+            request=request, 
+            name="auth.html", 
+            context={"error": "Username cannot be blank."}
+        )
+    
+    # Check if user already exists in the database (case-insensitive check)
+    existing_user = db.query(User).filter(User.username.ilike(clean_username)).first()
     
     if existing_user:
         return templates.TemplateResponse(
@@ -182,7 +194,7 @@ async def register(
     
     # Create new user and save to database
     new_user = User(
-        username=username, 
+        username=clean_username, 
         password_hash=get_password_hash(password)
     )
     db.add(new_user)
@@ -202,8 +214,10 @@ async def login(
     password: str = Form(...),
     db: Session = Depends(get_db)
 ):
-    # Retrieve user from database
-    user = db.query(User).filter(User.username == username).first()
+    clean_username = username.strip()
+
+    # Retrieve user from database (case-insensitive username matching)
+    user = db.query(User).filter(User.username.ilike(clean_username)).first()
     
     if not user or not verify_password(password, user.password_hash):
         return templates.TemplateResponse(
@@ -212,9 +226,9 @@ async def login(
             context={"error": "Invalid username or password."}
         )
     
-    # Generate JWT Token
+    # Generate JWT Token using the canonical stored username
     expire = datetime.now(timezone.utc) + timedelta(hours=12)
-    to_encode = {"sub": username, "exp": expire}
+    to_encode = {"sub": user.username, "exp": expire}
     token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     
     # Redirect to home and set secure HTTP-only cookie
@@ -252,6 +266,8 @@ async def upload_page(request: Request, db: Session = Depends(get_db)):
 @app.get("/reports", response_class=HTMLResponse)
 async def reports_page(
     request: Request,
+    batch_id: Optional[str] = None,
+    scope: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
 
@@ -292,10 +308,27 @@ async def reports_page(
             """
         )
 
+    history = load_processing_history(user)
+    latest_batch = history[0] if history else None
+
+    current_batch_record = None
+    if batch_id:
+        current_batch_record = get_processing_batch(username=user, batch_id=batch_id)
+    elif latest_batch and scope != "all":
+        current_batch_record = latest_batch
+
+    current_batch_expenses = current_batch_record.get("expenses", []) if current_batch_record else []
+    active_batch_id = current_batch_record.get("batch_id") if current_batch_record else None
+
+    active_scope = "all" if (scope == "all" or not current_batch_expenses) else "current"
+
     # Generate/render report
     return render_report_response(
-        request,
-        expenses
+        request=request,
+        expenses=expenses,
+        current_batch=current_batch_expenses,
+        active_batch_id=active_batch_id,
+        scope=active_scope,
     )
 
 executor = ThreadPoolExecutor(max_workers=2)
@@ -382,14 +415,20 @@ async def generate_report(
 
     # 7. Persist & Render
     save_expenses(all_extracted_data)
-    save_processing_batch(username=user, expenses=all_extracted_data)
+    batch = save_processing_batch(username=user, expenses=all_extracted_data)
 
     extracted_path = request_dir / "extracted.json"
     with open(extracted_path, "w", encoding="utf-8") as file:
         json.dump(all_extracted_data, file, indent=4, ensure_ascii=False)
 
     all_user_expenses = load_all_expenses(user)
-    return render_report_response(request, all_user_expenses, current_batch=all_extracted_data)
+    return render_report_response(
+        request=request,
+        expenses=all_user_expenses,
+        current_batch=all_extracted_data,
+        active_batch_id=batch.get("batch_id") if batch else None,
+        scope="current",
+    )
 
 
 # ============================================================
@@ -495,15 +534,18 @@ async def generate_report_stream(
 
                     all_extracted_data.append(result)
 
+                batch_id = None
                 if all_extracted_data:
                     save_expenses(all_extracted_data)
-                    save_processing_batch(username=user, expenses=all_extracted_data)
+                    batch = save_processing_batch(username=user, expenses=all_extracted_data)
+                    batch_id = batch.get("batch_id") if batch else None
 
                     extracted_path = request_dir / "extracted.json"
                     with open(extracted_path, "w", encoding="utf-8") as file:
                         json.dump(all_extracted_data, file, indent=4, ensure_ascii=False)
 
-                yield f"data: {json.dumps({'step': 'finished', 'percent': 100, 'count': len(all_extracted_data), 'redirect_url': '/reports'})}\n\n"
+                redirect_url = f"/reports?batch_id={batch_id}&scope=current" if batch_id else "/reports"
+                yield f"data: {json.dumps({'step': 'finished', 'percent': 100, 'count': len(all_extracted_data), 'redirect_url': redirect_url})}\n\n"
                 break
 
             yield f"data: {json.dumps(event)}\n\n"
@@ -533,7 +575,7 @@ async def runway_simulator_page(request: Request, db: Session = Depends(get_db))
     expenses = load_all_expenses(user)
     baseline = compute_baseline_metrics(expenses)
 
-    default_monthly_burn = baseline.get("monthly_burn", 30000.0)
+    default_monthly_burn = round(float(baseline.get("monthly_burn", 30000.0)))
     default_savings = round(max(default_monthly_burn * 5.0, 150000.0), -3)
     default_income = round(default_monthly_burn * 1.15, -3)
 
@@ -799,9 +841,15 @@ async def add_manual_expense(
     manual_data["user_id"] = user
 
     save_expenses([manual_data])
-    save_processing_batch(username=user, expenses=[manual_data])
+    batch = save_processing_batch(username=user, expenses=[manual_data])
     all_user_expenses = load_all_expenses(user)
-    return render_report_response(request, all_user_expenses, current_batch=[manual_data])
+    return render_report_response(
+        request=request,
+        expenses=all_user_expenses,
+        current_batch=[manual_data],
+        active_batch_id=batch.get("batch_id") if batch else None,
+        scope="current",
+    )
 
 @app.post("/api/chat")
 async def chat_with_cfo(request: Request, payload: dict = Body(...), db: Session = Depends(get_db)):
@@ -813,7 +861,21 @@ async def chat_with_cfo(request: Request, payload: dict = Body(...), db: Session
     if not user_message:
         return JSONResponse(status_code=400, content={"error": "Message is required"})
 
-    expenses = load_all_expenses(user)
+    batch_id = payload.get("batch_id")
+    scope = payload.get("scope", "current")
+
+    expenses = []
+    if scope == "current" and batch_id:
+        batch = get_processing_batch(username=user, batch_id=batch_id)
+        if batch and batch.get("expenses"):
+            expenses = batch.get("expenses")
+    elif scope == "current":
+        history = load_processing_history(user)
+        if history and history[0].get("expenses"):
+            expenses = history[0].get("expenses")
+
+    if not expenses:
+        expenses = load_all_expenses(user)
     
     # Optional: Filter expenses by the logged-in user if your JSON handles multiple users
     # expenses = [e for e in expenses if e.get("user") == user]
@@ -945,8 +1007,10 @@ async def upload_receipt(
 
             if extracted_data:
                 save_expenses(extracted_data)
-                save_processing_batch(username=user, expenses=extracted_data)
-                return RedirectResponse(url="/reports", status_code=303)
+                batch = save_processing_batch(username=user, expenses=extracted_data)
+                batch_id = batch.get("batch_id") if batch else None
+                redirect_url = f"/reports?batch_id={batch_id}&scope=current" if batch_id else "/reports"
+                return RedirectResponse(url=redirect_url, status_code=303)
 
         return RedirectResponse(url="/receipts?uploaded=success", status_code=303)
 

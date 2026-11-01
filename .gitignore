@@ -36,3 +36,7 @@ newplot.png
 # OS
 .DS_Store
 Thumbs.db
+
+# Temp and embeddings
+temp/
+faiss_index/

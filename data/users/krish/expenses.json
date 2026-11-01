@@ -10001,5 +10001,2502 @@
         "user_id": "krish",
         "receipt_id": "bc995dcdf6b44586",
         "receipt_original_filename": "receipt22.png"
+    },
+    {
+        "document_metadata": {
+            "document_type": "receipt",
+            "invoice_number": null,
+            "order_number": null,
+            "tracking_or_packet_id": "P04-2705369-7205795",
+            "invoice_date": "2026-08-09",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": "Payment to PVR INOX",
+            "expense_category": "Entertainment",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "PVR INOX",
+            "platform_or_marketplace": "Amazon Pay",
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null,
+            "pan_or_company_id": null,
+            "contact_phone": null,
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Tanmay",
+            "customer_company": null,
+            "customer_type": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": null,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": null,
+            "total_tax_amount": null,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 1509.3,
+            "amount_paid": 1509.3,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "Amazon Pay",
+            "payment_transaction_id": "P04-2705369-7205795",
+            "payment_date": "2026-08-09"
+        },
+        "line_items": [],
+        "source_file": "4_fcde2bdd_receipt21.png",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "UNKNOWN",
+            "line_items_count": 0,
+            "valid_line_items": 0,
+            "line_items_total": 0,
+            "grand_total": 1509.3,
+            "line_items_difference": 1509.3,
+            "accounting_total": null,
+            "accounting_difference": null,
+            "tax_breakdown_total": 0.0,
+            "tax_difference": null
+        },
+        "document_hash": "e5640ba6d977a0a12283402db4b624ade93908890e7fce5a2caacd62df751981",
+        "id": "a277d465e722",
+        "request_id": "866667dcf3de",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "af32354ebfe04b2c",
+        "receipt_original_filename": "receipt21.png"
+    },
+    {
+        "document_metadata": {
+            "document_type": "fee_receipt",
+            "invoice_number": "00787085",
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2024-08-12",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Education",
+            "currency_code": null
+        },
+        "seller_details": {
+            "vendor_name": "B. V. COLLEGE OF ENGINEERING",
+            "platform_or_marketplace": null,
+            "billing_address": "LAVALE",
+            "shipping_address": null,
+            "tax_id_gstin": null,
+            "pan_or_company_id": null,
+            "contact_phone": null,
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Krish Anilkumar Gupta",
+            "customer_company": null,
+            "customer_type": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 1000.0,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 1000.0,
+            "total_tax_amount": null,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 1000.0,
+            "amount_paid": 1000.0,
+            "balance_due": 0.0
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "upi",
+            "payment_transaction_id": "105353433517",
+            "payment_date": "2024-08-12"
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": null,
+                "description": "Exam Fee",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 1000.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 1000.0
+            }
+        ],
+        "source_file": "2_1abd3c88_receipt18.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 1000.0,
+            "grand_total": 1000.0,
+            "line_items_difference": 0.0,
+            "accounting_total": 1000.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 0.0,
+            "tax_difference": null
+        },
+        "document_hash": "0a715c00d36e488288d218e9f1b3b9ede03b77249b79a0a5d04582c4d39b0816",
+        "id": "cd39b647bb42",
+        "request_id": "866667dcf3de",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "7c76a631f3a54f78",
+        "receipt_original_filename": "receipt18.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "097141-2025",
+            "order_number": "316688",
+            "tracking_or_packet_id": null,
+            "invoice_date": "2025-03-29",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": "Maharashtra",
+            "nature_of_transaction": null,
+            "expense_category": "Electronics",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "RoboticsDNA.In",
+            "platform_or_marketplace": null,
+            "billing_address": "Roboticsdna- Godown No. 1, Anant Industrial Estate, 1st Kaman, Dangat Patil Nagar, Shivane, Pune, Maharashtra 411023",
+            "shipping_address": null,
+            "tax_id_gstin": "27AWKPT6559P1ZA",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 8329649598/+91 7507177602",
+            "contact_email": "info@roboticsdna.in"
+        },
+        "buyer_details": {
+            "customer_name": "Krish Gupta",
+            "customer_company": "Bharati Vidyapeeth's College of Engineering Lavale Pune",
+            "customer_type": null,
+            "billing_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "shipping_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 7698.66,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 7698.66,
+            "total_tax_amount": 1385.78,
+            "shipping_and_handling_charges": 0.0,
+            "other_charges": null,
+            "grand_total": 9084.44,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 692.89,
+            "sgst_amount": 692.89,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "Manual Bank Transfer",
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "RDNA-D17",
+                "description": "MAX485 TTL To RS485",
+                "hsn_sac_code": "85423900",
+                "quantity": 1.0,
+                "unit_price": 18.64,
+                "discount_amount": null,
+                "taxable_value": 18.64,
+                "tax_percentage": 18.0,
+                "tax_amount": 3.36,
+                "total_item_amount": 22.0
+            },
+            {
+                "item_id_or_sku": "RDNA-C61.3",
+                "description": "APM 2.8 Flight Controller with Built in Compass",
+                "hsn_sac_code": "84733020",
+                "quantity": 1.0,
+                "unit_price": 5630.0,
+                "discount_amount": null,
+                "taxable_value": 5630.0,
+                "tax_percentage": 18.0,
+                "tax_amount": 1013.4,
+                "total_item_amount": 6643.4
+            },
+            {
+                "item_id_or_sku": "RDNA-B374.1",
+                "description": "APM/Pixhawk Power Module V6.0 Output BEC 3A XT60 Plug 28V 90A",
+                "hsn_sac_code": "84799900",
+                "quantity": 1.0,
+                "unit_price": 448.31,
+                "discount_amount": null,
+                "taxable_value": 448.31,
+                "tax_percentage": 18.0,
+                "tax_amount": 80.7,
+                "total_item_amount": 529.01
+            },
+            {
+                "item_id_or_sku": "RDNA-A316",
+                "description": "Anti-Vibration Shock Absorber for APM/KK/MWC/Pixhawk",
+                "hsn_sac_code": "85437099",
+                "quantity": 1.0,
+                "unit_price": 148.31,
+                "discount_amount": null,
+                "taxable_value": 148.31,
+                "tax_percentage": 18.0,
+                "tax_amount": 26.7,
+                "total_item_amount": 175.01
+            },
+            {
+                "item_id_or_sku": "RDNA-376.9",
+                "description": "Ublox NEO 7M GPS With Compass for APM 2.6/2.8 and Pixhau 2.4.6/2.4.8",
+                "hsn_sac_code": "85269120",
+                "quantity": 1.0,
+                "unit_price": 1270.34,
+                "discount_amount": null,
+                "taxable_value": 1270.34,
+                "tax_percentage": 18.0,
+                "tax_amount": 228.66,
+                "total_item_amount": 1499.0
+            },
+            {
+                "item_id_or_sku": "RDNA-E479",
+                "description": "ABS Plastic Landing Gear for Quadcopter (Pack of 4)",
+                "hsn_sac_code": "84799904",
+                "quantity": 1.0,
+                "unit_price": 141.53,
+                "discount_amount": null,
+                "taxable_value": 141.53,
+                "tax_percentage": 18.0,
+                "tax_amount": 25.48,
+                "total_item_amount": 167.01
+            },
+            {
+                "item_id_or_sku": "RDNA-B239.1",
+                "description": "NE555 SOIC-8 Timer (Pack of 5 ICs)",
+                "hsn_sac_code": "85423900",
+                "quantity": 1.0,
+                "unit_price": 41.53,
+                "discount_amount": null,
+                "taxable_value": 41.53,
+                "tax_percentage": 18.0,
+                "tax_amount": 7.48,
+                "total_item_amount": 49.01
+            }
+        ],
+        "source_file": "3_721cda9a_receipt20.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 7,
+            "valid_line_items": 7,
+            "line_items_total": 9084.44,
+            "grand_total": 9084.44,
+            "line_items_difference": 0.0,
+            "accounting_total": 9084.44,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 1385.78,
+            "tax_difference": 0.0
+        },
+        "document_hash": "b9367464dfa0f96ab34718dba765ffe7c4cc5b974fa57362effb88f55d1ad933",
+        "id": "09807534fd2a",
+        "request_id": "866667dcf3de",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "f9ea4d5c8f3c4917",
+        "receipt_original_filename": "receipt20.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "10624KO001873338",
+            "order_number": "1242843-0942048-8479201",
+            "tracking_or_packet_id": "9431311286",
+            "invoice_date": "2023-08-02",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": "KARNATAKA",
+            "nature_of_transaction": "Inter-State",
+            "expense_category": "Clothing & Apparel",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "Konde Products & Services Private Limited",
+            "platform_or_marketplace": "Myntra",
+            "billing_address": "Embassy Industrial Park, Village Pathredi, Taoru Road, Gurgaon, Haryana, Bhiwadi, Haryana-122413",
+            "shipping_address": "Embassy Industrial Park, Village Pathredi, Taoru Road, Gurgaon, Haryana, Bhiwadi, Haryana-122413",
+            "tax_id_gstin": "06AAGCK4304E2ZY",
+            "pan_or_company_id": null,
+            "contact_phone": "+918061561999",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Chahat Verma",
+            "customer_company": null,
+            "customer_type": "Unregistered",
+            "billing_address": "#16,17, Sri Smt Bhagyamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "shipping_address": "#16,17, Sri Smt Bhagyamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 1899.0,
+            "total_discount_amount": 1349.0,
+            "taxable_amount_subtotal": 523.81,
+            "total_tax_amount": 576.19,
+            "shipping_and_handling_charges": null,
+            "other_charges": 0.0,
+            "grand_total": 1100.0,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": 26.19,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": 550.0
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "TOKYJENS45405176",
+                "description": "Tokyo Talkies Women Blue Flared High-Rise Clean Look Jeans, Size: 30",
+                "hsn_sac_code": "62046200",
+                "quantity": 1.0,
+                "unit_price": 1899.0,
+                "discount_amount": 1349.0,
+                "taxable_value": 523.81,
+                "tax_percentage": 5.0,
+                "tax_amount": 26.19,
+                "total_item_amount": 1100.0
+            }
+        ],
+        "source_file": "0_917c866a_receipt.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 1100.0,
+            "grand_total": 1100.0,
+            "line_items_difference": 0.0,
+            "accounting_total": 1100.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 576.19,
+            "tax_difference": 0.0
+        },
+        "document_hash": "ecc169f7c8086bf3211a4a6e137a5cdf14cf3bfbbccc0b1ed0775190ef4eb4b0",
+        "id": "5d818f77f25f",
+        "request_id": "866667dcf3de",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "9e614d1d28c34de8",
+        "receipt_original_filename": "receipt.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "restaurant_bill",
+            "invoice_number": "61849",
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2023-06-25",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Food & Dining",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "Ironhill",
+            "platform_or_marketplace": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": "29AAECH7688G1ZZ",
+            "pan_or_company_id": null,
+            "contact_phone": "+919606044623",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Nishant",
+            "customer_company": null,
+            "customer_type": "Guest",
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 5594.0,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 5594.0,
+            "total_tax_amount": 180.64,
+            "shipping_and_handling_charges": null,
+            "other_charges": 0.0,
+            "grand_total": 5775.0,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 90.32,
+            "sgst_amount": 90.32,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": null,
+                "description": "Corn Cheese Cigar R",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 269.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 269.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Murgh Tikka",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 359.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 359.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Roasted Chicken Bao",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 299.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 299.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Basil Veggie Dim Su",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 249.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 249.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Chicken Tikka Pizza",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 449.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 449.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Mac & Cheese-Veg",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 289.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 289.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Chicken Dum Biryani",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 349.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 349.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Brownie Shake",
+                "hsn_sac_code": null,
+                "quantity": 2,
+                "unit_price": 275.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 550.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Herb Roasted Veg Pi",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 399.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 399.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "BIRD EYE CHILLI WIN",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 399.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 399.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sincity Cider - Pit",
+                "hsn_sac_code": null,
+                "quantity": 2,
+                "unit_price": 879.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 1758.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Wonderland",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Sincity Cid",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler World Serie",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Season Fina",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Red Ale ( A",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            }
+        ],
+        "source_file": "1_990dc33d_receipt2.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "REVIEW_REQUIRED",
+            "line_items_count": 16,
+            "valid_line_items": 16,
+            "line_items_total": 5594.0,
+            "grand_total": 5775.0,
+            "line_items_difference": 181.0,
+            "accounting_total": 5774.64,
+            "accounting_difference": 0.36,
+            "tax_breakdown_total": 180.64,
+            "tax_difference": 0.0
+        },
+        "document_hash": "6bc4304c7f660fa0ff1ce3ba0c9edbf45cc3e3deda7841da90237c59fa217423",
+        "id": "434fd7d5ef13",
+        "request_id": "866667dcf3de",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "6de1f6b2dd1e47c3",
+        "receipt_original_filename": "receipt2 - Copy.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "10624KO001873338",
+            "order_number": "1242843-0942048-8479201",
+            "tracking_or_packet_id": "9431311286",
+            "invoice_date": "2023-08-02",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": "KARNATAKA",
+            "nature_of_transaction": "Inter-State",
+            "expense_category": "Clothing & Apparel",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "Konde Products & Services Private Limited",
+            "platform_or_marketplace": "Myntra",
+            "billing_address": "Embassy Industrial Park,Village Pathredi,Taoru Road, Gurgaon, Haryana, Bhiwadi, Haryana-122413",
+            "shipping_address": "Embassy Industrial Park,Village Pathredi,Taoru Road, Gurgaon, Haryana, Bhiwadi, Haryana-122413",
+            "tax_id_gstin": "06AAGCK4304E2ZY",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 80 6156 1999",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Chahat Verma",
+            "customer_company": null,
+            "customer_type": "Unregistered",
+            "billing_address": "#16,17, Sri Smt Bhagyaamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "shipping_address": "#16,17, Sri Smt Bhagyaamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 1899.0,
+            "total_discount_amount": 1349.0,
+            "taxable_amount_subtotal": 523.81,
+            "total_tax_amount": 576.19,
+            "shipping_and_handling_charges": 0.0,
+            "other_charges": 0.0,
+            "grand_total": 1100.0,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": 26.19,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": 550.0
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "TOKYJENS45405176",
+                "description": "Tokyo Talkies Women Blue Flared High-Rise Clean Look Jeans, Size: 30",
+                "hsn_sac_code": "62046200",
+                "quantity": 1.0,
+                "unit_price": 1899.0,
+                "discount_amount": 1349.0,
+                "taxable_value": 523.81,
+                "tax_percentage": 5.0,
+                "tax_amount": 576.19,
+                "total_item_amount": 1100.0
+            }
+        ],
+        "source_file": "0_da99b27e_receipt.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 1100.0,
+            "grand_total": 1100.0,
+            "line_items_difference": 0.0,
+            "accounting_total": 1100.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 576.19,
+            "tax_difference": 0.0
+        },
+        "document_hash": "ecc169f7c8086bf3211a4a6e137a5cdf14cf3bfbbccc0b1ed0775190ef4eb4b0",
+        "id": "fa1c7be4d901",
+        "request_id": "b3b7e7201025",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "9e614d1d28c34de8",
+        "receipt_original_filename": "receipt.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "10624K0001873338",
+            "order_number": "1242843-0942048-8479201",
+            "tracking_or_packet_id": "9431311286",
+            "invoice_date": "2023-08-02",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": "KARNATAKA",
+            "nature_of_transaction": "Inter-State",
+            "expense_category": "Clothing & Apparel",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "Konde Products & Services Private Limited",
+            "platform_or_marketplace": "Myntra",
+            "billing_address": "Embassy Industrial Park,Village Pathredi,Taoru Road,Gurgaon,Haryana,Bhiwadi,Haryana-122413",
+            "shipping_address": "Embassy Industrial Park,Village Pathredi,Taoru Road,Gurgaon,Haryana,Bhiwadi,Haryana-122413",
+            "tax_id_gstin": "06AAGCK4304E2ZY",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 80 6156 1999",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Chahat Verma",
+            "customer_company": null,
+            "customer_type": "Unregistered",
+            "billing_address": "#16,17, Sri Smt Bhagyyamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "shipping_address": "#16,17, Sri Smt Bhagyyamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 1899.0,
+            "total_discount_amount": 1349.0,
+            "taxable_amount_subtotal": 523.81,
+            "total_tax_amount": 576.19,
+            "shipping_and_handling_charges": null,
+            "other_charges": 0.0,
+            "grand_total": null,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": 26.19,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": 550.0
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "TOKYJENS45405176",
+                "description": "Tokyo Talkies Women Blue Flared High-Rise Clean Look Jeans, Size: 30",
+                "hsn_sac_code": "62046200",
+                "quantity": 1.0,
+                "unit_price": 1899.0,
+                "discount_amount": 1349.0,
+                "taxable_value": 523.81,
+                "tax_percentage": 5.0,
+                "tax_amount": 26.19,
+                "total_item_amount": null
+            }
+        ],
+        "source_file": "2_ce25365c_receipt6 - Copy.jpeg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 0,
+            "line_items_total": 0,
+            "grand_total": null,
+            "line_items_difference": null,
+            "accounting_total": 1100.0,
+            "accounting_difference": null,
+            "tax_breakdown_total": 576.19,
+            "tax_difference": 0.0
+        },
+        "document_hash": "054023d5be2e87ffa3fbef3a13c4f5ca398f2d4ddb6c156c1a50db4f98256d66",
+        "id": "8532230a45dc",
+        "request_id": "b3b7e7201025",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "b17674416f954b55",
+        "receipt_original_filename": "receipt6.jpeg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "restaurant_bill",
+            "invoice_number": "61849",
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2023-06-25",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Food & Dining",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "Ironhillindia.com",
+            "platform_or_marketplace": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": "29AAECH7688G1ZZ",
+            "pan_or_company_id": null,
+            "contact_phone": "+919606044623",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Nishant",
+            "customer_company": null,
+            "customer_type": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 5594.0,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 5594.0,
+            "total_tax_amount": 180.64,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 5775.0,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 90.32,
+            "sgst_amount": 90.32,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": null,
+                "description": "Corn Cheese Cigar R",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 269.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 269.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Murgh Tikka",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 359.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 359.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Roasted Chicken Bao",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 299.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 299.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Basil Veggie Dim Su",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 249.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 249.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Chicken Tikka Pizza",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 449.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 449.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Mac & Cheese-Veg",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 289.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 289.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Chicken Dum Biryani",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 349.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 349.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Brownie Shake",
+                "hsn_sac_code": null,
+                "quantity": 2,
+                "unit_price": 275.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 550.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Herb Roasted Veg Pi",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 399.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 399.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "BIRD EYE CHILLI WIN",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 399.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 399.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sincity Cider - Pit",
+                "hsn_sac_code": null,
+                "quantity": 2,
+                "unit_price": 879.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 1758.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Wonderland",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Sincity Cid",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler World Serie",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Season Fina",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Red Ale ( A",
+                "hsn_sac_code": null,
+                "quantity": 1,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            }
+        ],
+        "source_file": "1_4f47e8ec_receipt2.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "REVIEW_REQUIRED",
+            "line_items_count": 16,
+            "valid_line_items": 16,
+            "line_items_total": 5594.0,
+            "grand_total": 5775.0,
+            "line_items_difference": 181.0,
+            "accounting_total": 5774.64,
+            "accounting_difference": 0.36,
+            "tax_breakdown_total": 180.64,
+            "tax_difference": 0.0
+        },
+        "document_hash": "6bc4304c7f660fa0ff1ce3ba0c9edbf45cc3e3deda7841da90237c59fa217423",
+        "id": "f8fcae3c9566",
+        "request_id": "b3b7e7201025",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "6de1f6b2dd1e47c3",
+        "receipt_original_filename": "receipt2 - Copy.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "10624KO001873338",
+            "order_number": "1242843-0942048-8479201",
+            "tracking_or_packet_id": "9431311286",
+            "invoice_date": "2023-08-02",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": "KARNATAKA",
+            "nature_of_transaction": "Inter-State",
+            "expense_category": "Clothing & Apparel",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "Konnde Products & Services Private Limited",
+            "platform_or_marketplace": "Myntra",
+            "billing_address": "Embassy Industrial Park,Village Pathredi,Taoru Road,Gurgaon,Haryana,Bhiwadi,Haryana-122413",
+            "shipping_address": "Embassy Industrial Park,Village Pathredi,Taoru Road,Gurgaon,Haryana,Bhiwadi,Haryana-122413",
+            "tax_id_gstin": "06AAGCK4304E2ZY",
+            "pan_or_company_id": null,
+            "contact_phone": "+918061561999",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Chahat Verma",
+            "customer_company": null,
+            "customer_type": "Unregistered",
+            "billing_address": "#16,17,Sri Smt Bhagyaamma building,E1,5th floor,1st cross,Kaveri layout Marathahalli Colony Bengaluru-560037 KA,India",
+            "shipping_address": "#16,17,Sri Smt Bhagyaamma building,E1,5th floor,1st cross,Kaveri layout Marathahalli Colony Bengaluru-560037 KA,India",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 1899.0,
+            "total_discount_amount": 1349.0,
+            "taxable_amount_subtotal": 523.81,
+            "total_tax_amount": 576.19,
+            "shipping_and_handling_charges": null,
+            "other_charges": 0.0,
+            "grand_total": 1100.0,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 0.0,
+            "sgst_amount": 0.0,
+            "igst_amount": 26.19,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": 550.0
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "TOKYJENS45405176",
+                "description": "Tokyo Talkies Women Blue Flared High-Rise Clean Look Jeans, Size: 30",
+                "hsn_sac_code": "62046200",
+                "quantity": 1.0,
+                "unit_price": 1899.0,
+                "discount_amount": 1349.0,
+                "taxable_value": 523.81,
+                "tax_percentage": 5.0,
+                "tax_amount": 26.19,
+                "total_item_amount": 1100.0
+            }
+        ],
+        "source_file": "0_6c2437f6_receipt.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 1100.0,
+            "grand_total": 1100.0,
+            "line_items_difference": 0.0,
+            "accounting_total": 1100.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 576.19,
+            "tax_difference": 0.0
+        },
+        "document_hash": "ecc169f7c8086bf3211a4a6e137a5cdf14cf3bfbbccc0b1ed0775190ef4eb4b0",
+        "id": "028d5e89f1a3",
+        "request_id": "63522e98752c",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "9e614d1d28c34de8",
+        "receipt_original_filename": "receipt.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "096650-2025",
+            "order_number": "315784",
+            "tracking_or_packet_id": null,
+            "invoice_date": "2025-03-24",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Electronics",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "RoboticsDNA.in",
+            "platform_or_marketplace": null,
+            "billing_address": "Roboticsdna- Godown No. 1, Anant Industrial Estate, 1st Kaman, Dangat Patil Nagar, Shivane, Pune, Maharashtra 411023",
+            "shipping_address": null,
+            "tax_id_gstin": "27AWKPT6559P1ZA",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 8329649598, +91 7507177602",
+            "contact_email": "info@roboticsdna.in"
+        },
+        "buyer_details": {
+            "customer_name": "Krish Gupta",
+            "customer_company": "Bharati Vidyapeeth's College of Engineering Lavale Pune",
+            "customer_type": null,
+            "billing_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra Phone:+917219570360",
+            "shipping_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": null,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 3600.0,
+            "total_tax_amount": 660.42,
+            "shipping_and_handling_charges": 69.0,
+            "other_charges": null,
+            "grand_total": 4329.42,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 330.21,
+            "sgst_amount": 330.21,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "Manual Bank Transfer",
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "RDNA-D135",
+                "description": "JXCT Soil NPK Sensor 5V RS45",
+                "hsn_sac_code": "90278990",
+                "quantity": 1.0,
+                "unit_price": 3600.0,
+                "discount_amount": null,
+                "taxable_value": 3600.0,
+                "tax_percentage": 18.0,
+                "tax_amount": 648.0,
+                "total_item_amount": 4248.0
+            }
+        ],
+        "source_file": "4_7092d88a_receipt19.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "REVIEW_REQUIRED",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 4248.0,
+            "grand_total": 4329.42,
+            "line_items_difference": 81.42,
+            "accounting_total": 4329.42,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 660.42,
+            "tax_difference": 0.0
+        },
+        "document_hash": "cbb4b982226db943699a75142d1c8e718deb2973b268dd3f2136d4e180160021",
+        "id": "efad005c2c25",
+        "request_id": "63522e98752c",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "1293a00fe91549c3",
+        "receipt_original_filename": "receipt19.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "restaurant_bill",
+            "invoice_number": "61849",
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2023-06-25",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Food & Dining",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "ironhillindia.com",
+            "platform_or_marketplace": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": "29AAECH7688G1ZZ",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 9606044623",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Nishant",
+            "customer_company": null,
+            "customer_type": "Guest",
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 5594.0,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 5594.0,
+            "total_tax_amount": 180.64,
+            "shipping_and_handling_charges": null,
+            "other_charges": 0.36,
+            "grand_total": 5775.0,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 90.32,
+            "sgst_amount": 90.32,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": null,
+                "description": "Corn Cheese Cigar R",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 269.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 269.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Murgh Tikka",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 359.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 359.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Roasted Chicken Bao",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 299.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 299.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Basil Veggie Dim Su",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 249.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 249.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Chicken Tikka Pizza",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 449.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 449.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Mac & Cheese-Veg",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 289.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 289.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Chicken Dum Biryani",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 349.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 349.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Brownie Shake",
+                "hsn_sac_code": null,
+                "quantity": 2.0,
+                "unit_price": 275.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 550.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Herb Roasted Veg Pi",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 399.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 399.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "BIRD EYE CHILLI WIN",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 399.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 399.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sincity Cider - Pit",
+                "hsn_sac_code": null,
+                "quantity": 2.0,
+                "unit_price": 879.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 1758.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Wonderland",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Sincity Cid",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler World Serie",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Season Fina",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            },
+            {
+                "item_id_or_sku": null,
+                "description": "Sampler Red Ale ( A",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 45.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 45.0
+            }
+        ],
+        "source_file": "1_db7b2458_receipt2 - Copy.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 16,
+            "valid_line_items": 16,
+            "line_items_total": 5594.0,
+            "grand_total": 5775.0,
+            "line_items_difference": 181.0,
+            "accounting_total": 5775.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 180.64,
+            "tax_difference": 0.0
+        },
+        "document_hash": "6bc4304c7f660fa0ff1ce3ba0c9edbf45cc3e3deda7841da90237c59fa217423",
+        "id": "6007e754b852",
+        "request_id": "63522e98752c",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "6de1f6b2dd1e47c3",
+        "receipt_original_filename": "receipt2 - Copy.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "10624K0001873338",
+            "order_number": "1242843-0942048-8479201",
+            "tracking_or_packet_id": "9431311286",
+            "invoice_date": "2023-08-02",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": "KARNATAKA",
+            "nature_of_transaction": "Inter-State",
+            "expense_category": "Clothing & Apparel",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "Konde Products & Services Private Limited",
+            "platform_or_marketplace": "Myntra",
+            "billing_address": "Embassy Industrial Park,Village Pathredi,Taoru Road,Gurgaon,Haryana,Bhiwadi,Haryana-122413",
+            "shipping_address": "Embassy Industrial Park,Village Pathredi,Taoru Road,Gurgaon,Haryana,Bhiwadi,Haryana-122413",
+            "tax_id_gstin": "06AAGCK4304E2ZY",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 80 6156 1999",
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Chahat Verma",
+            "customer_company": null,
+            "customer_type": "Unregistered",
+            "billing_address": "#16,17, Sri Smt Bhagyyamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "shipping_address": "#16,17, Sri Smt Bhagyyamma building, E1, 5th floor, 1st cross, Kaveri layout Marathahalli Colony Bengaluru - 560037 KA, India",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 1899.0,
+            "total_discount_amount": 1349.0,
+            "taxable_amount_subtotal": 523.81,
+            "total_tax_amount": 576.19,
+            "shipping_and_handling_charges": 0.0,
+            "other_charges": 0.0,
+            "grand_total": 1100.0,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 0.0,
+            "sgst_amount": 0.0,
+            "igst_amount": 26.19,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": 550.0
+        },
+        "payment_details": {
+            "payment_method": null,
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "TOKYJENS45405176",
+                "description": "Tokyo Talkies Women Blue Flared High-Rise Clean Look Jeans, Size: 30",
+                "hsn_sac_code": "62046200",
+                "quantity": 1.0,
+                "unit_price": 1899.0,
+                "discount_amount": 1349.0,
+                "taxable_value": 523.81,
+                "tax_percentage": 5.0,
+                "tax_amount": 576.19,
+                "total_item_amount": 1100.0
+            }
+        ],
+        "source_file": "2_bd7de254_receipt6.jpeg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 1100.0,
+            "grand_total": 1100.0,
+            "line_items_difference": 0.0,
+            "accounting_total": 1100.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 576.19,
+            "tax_difference": 0.0
+        },
+        "document_hash": "054023d5be2e87ffa3fbef3a13c4f5ca398f2d4ddb6c156c1a50db4f98256d66",
+        "id": "b0e762aa24d6",
+        "request_id": "63522e98752c",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "b17674416f954b55",
+        "receipt_original_filename": "receipt6.jpeg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "fee_receipt",
+            "invoice_number": "00787085",
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2024-08-12",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Education",
+            "currency_code": null
+        },
+        "seller_details": {
+            "vendor_name": "B. V. COLLEGE OF ENGINEERING, LAVALE",
+            "platform_or_marketplace": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null,
+            "pan_or_company_id": null,
+            "contact_phone": null,
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Krish Anilkumar Gupta",
+            "customer_company": null,
+            "customer_type": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 1000.0,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 1000.0,
+            "total_tax_amount": null,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 1000.0,
+            "amount_paid": 1000.0,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "UPI",
+            "payment_transaction_id": "105353433517",
+            "payment_date": "2024-08-12"
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": null,
+                "description": "Exam Fee",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 1000.0,
+                "discount_amount": null,
+                "taxable_value": 1000.0,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 1000.0
+            }
+        ],
+        "source_file": "3_a9949888_receipt18.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 1000.0,
+            "grand_total": 1000.0,
+            "line_items_difference": 0.0,
+            "accounting_total": 1000.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 0.0,
+            "tax_difference": null
+        },
+        "document_hash": "0a715c00d36e488288d218e9f1b3b9ede03b77249b79a0a5d04582c4d39b0816",
+        "id": "7e1d2f29a77f",
+        "request_id": "63522e98752c",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "7c76a631f3a54f78",
+        "receipt_original_filename": "receipt18.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "097141-2025",
+            "order_number": "316688",
+            "tracking_or_packet_id": null,
+            "invoice_date": "2025-03-29",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Electronics",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "RoboticsDNA.in",
+            "platform_or_marketplace": null,
+            "billing_address": "Roboticsdna- Godown No. 1, Anant Industrial Estate, 1st Kaman, Dangal Patil Nagar, Shivane, Pune, Maharashtra 411023",
+            "shipping_address": null,
+            "tax_id_gstin": "27AWKPT6559P1ZA",
+            "pan_or_company_id": null,
+            "contact_phone": "+918329649598, +917507177602",
+            "contact_email": "info@roboticsdna.in"
+        },
+        "buyer_details": {
+            "customer_name": "Krish Gupta",
+            "customer_company": "Bharati Vidyapeeth's College of Engineering Lavale Pune",
+            "customer_type": null,
+            "billing_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "shipping_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": null,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 7698.66,
+            "total_tax_amount": 1385.78,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 9084.44,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 692.89,
+            "sgst_amount": 692.89,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "Manual Bank Transfer",
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "RDNA-D17",
+                "description": "MAX485 TTL To RS485",
+                "hsn_sac_code": "85423900",
+                "quantity": 1,
+                "unit_price": 18.64,
+                "discount_amount": null,
+                "taxable_value": 18.64,
+                "tax_percentage": 9,
+                "tax_amount": 3.36,
+                "total_item_amount": 22.0
+            },
+            {
+                "item_id_or_sku": "RDNA-C61.3",
+                "description": "APM 2.8 Flight Controller with Built in Compass",
+                "hsn_sac_code": "84733020",
+                "quantity": 1,
+                "unit_price": 5630.0,
+                "discount_amount": null,
+                "taxable_value": 5630.0,
+                "tax_percentage": 9,
+                "tax_amount": 1013.4,
+                "total_item_amount": 6643.4
+            },
+            {
+                "item_id_or_sku": "RDNA-B374.1",
+                "description": "APM/Pixhawk Power Module V6.0 Output BEC 3A XT60 Plug 28V 90A",
+                "hsn_sac_code": "84799090",
+                "quantity": 1,
+                "unit_price": 448.31,
+                "discount_amount": null,
+                "taxable_value": 448.31,
+                "tax_percentage": 9,
+                "tax_amount": 80.7,
+                "total_item_amount": 529.01
+            },
+            {
+                "item_id_or_sku": "RDNA-A316",
+                "description": "Anti-Vibration Shock Absorber for APM/KK/MWC/Pixhawk",
+                "hsn_sac_code": "85437099",
+                "quantity": 1,
+                "unit_price": 148.31,
+                "discount_amount": null,
+                "taxable_value": 148.31,
+                "tax_percentage": 9,
+                "tax_amount": 26.7,
+                "total_item_amount": 175.01
+            },
+            {
+                "item_id_or_sku": "RDNA-376.9",
+                "description": "Ublox NEO 7M GPS With Compass for APM 2.6/2.8 and Pixhau 2.4.6/2.4.8",
+                "hsn_sac_code": "85269120",
+                "quantity": 1,
+                "unit_price": 1270.34,
+                "discount_amount": null,
+                "taxable_value": 1270.34,
+                "tax_percentage": 9,
+                "tax_amount": 228.66,
+                "total_item_amount": 1499.0
+            },
+            {
+                "item_id_or_sku": "RDNA-E479",
+                "description": "ABS Plastic Landing Gear for Quadcopter (Pack of 4)",
+                "hsn_sac_code": "84799040",
+                "quantity": 1,
+                "unit_price": 141.53,
+                "discount_amount": null,
+                "taxable_value": 141.53,
+                "tax_percentage": 9,
+                "tax_amount": 25.48,
+                "total_item_amount": 167.01
+            },
+            {
+                "item_id_or_sku": "RDNA-B239.1",
+                "description": "NE555 SOIC-8 Timer (Pack of 5 ICs)",
+                "hsn_sac_code": "85423900",
+                "quantity": 1,
+                "unit_price": 41.53,
+                "discount_amount": null,
+                "taxable_value": 41.53,
+                "tax_percentage": 9,
+                "tax_amount": 7.48,
+                "total_item_amount": 49.01
+            }
+        ],
+        "source_file": "5_209e3d33_receipt20.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 7,
+            "valid_line_items": 7,
+            "line_items_total": 9084.44,
+            "grand_total": 9084.44,
+            "line_items_difference": 0.0,
+            "accounting_total": 9084.44,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 1385.78,
+            "tax_difference": 0.0
+        },
+        "document_hash": "b9367464dfa0f96ab34718dba765ffe7c4cc5b974fa57362effb88f55d1ad933",
+        "id": "51dc14c2941b",
+        "request_id": "63522e98752c",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "f9ea4d5c8f3c4917",
+        "receipt_original_filename": "receipt20.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "fee_receipt",
+            "invoice_number": "00753410",
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2024-07-08",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Education",
+            "currency_code": null
+        },
+        "seller_details": {
+            "vendor_name": "B. V. COLLEGE OF ENGINEERING",
+            "platform_or_marketplace": null,
+            "billing_address": "LAVALE",
+            "shipping_address": null,
+            "tax_id_gstin": null,
+            "pan_or_company_id": null,
+            "contact_phone": null,
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Krish Anilkumar Gupta",
+            "customer_company": null,
+            "customer_type": "Student",
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": null,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": null,
+            "total_tax_amount": null,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 11614.0,
+            "amount_paid": 11614.0,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "upi",
+            "payment_transaction_id": "419035322808",
+            "payment_date": "2024-07-08"
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": null,
+                "description": "Tuition Fees / Development Fees / University Misc.",
+                "hsn_sac_code": null,
+                "quantity": 1.0,
+                "unit_price": 11614.0,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 11614.0
+            }
+        ],
+        "source_file": "1_46c6ec2d_receipt17.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 11614.0,
+            "grand_total": 11614.0,
+            "line_items_difference": 0.0,
+            "accounting_total": null,
+            "accounting_difference": null,
+            "tax_breakdown_total": 0.0,
+            "tax_difference": null
+        },
+        "document_hash": "9ae79a889e08e546578d23171305bb5aca461ebe6341c45d916acee309ce48a1",
+        "id": "b722f4d95be2",
+        "request_id": "a07ff65bcb5d",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "6753f118ba7b484e",
+        "receipt_original_filename": "receipt17.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "fee_receipt",
+            "invoice_number": "00910881",
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2025-07-08",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": "Education Fees Payment",
+            "expense_category": "Education",
+            "currency_code": null
+        },
+        "seller_details": {
+            "vendor_name": "B. V. COLLEGE OF ENGINEERING, LAVALE",
+            "platform_or_marketplace": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null,
+            "pan_or_company_id": null,
+            "contact_phone": null,
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Krish Gupta",
+            "customer_company": null,
+            "customer_type": "Individual",
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 11614.0,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 11614.0,
+            "total_tax_amount": null,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 11614.0,
+            "amount_paid": 11614.0,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "upi",
+            "payment_transaction_id": "138605205821",
+            "payment_date": "2025-07-08"
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": null,
+                "description": "Tuition Fees / Development Fees / University Misc.",
+                "hsn_sac_code": null,
+                "quantity": null,
+                "unit_price": null,
+                "discount_amount": null,
+                "taxable_value": null,
+                "tax_percentage": null,
+                "tax_amount": null,
+                "total_item_amount": 11614.0
+            }
+        ],
+        "source_file": "0_0a747abd_receipt16.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 11614.0,
+            "grand_total": 11614.0,
+            "line_items_difference": 0.0,
+            "accounting_total": 11614.0,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 0.0,
+            "tax_difference": null
+        },
+        "document_hash": "1783866e6c7b1a192271ef0ee67559e57f3cbe906bf01035be329f16a893bbbf",
+        "id": "19f2a0335173",
+        "request_id": "a07ff65bcb5d",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "9a8c4f6b93f94edd",
+        "receipt_original_filename": "receipt16.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "receipt",
+            "invoice_number": null,
+            "order_number": null,
+            "tracking_or_packet_id": null,
+            "invoice_date": "2026-08-09",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Entertainment",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "PVR INOX",
+            "platform_or_marketplace": "Amazon Pay",
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null,
+            "pan_or_company_id": null,
+            "contact_phone": null,
+            "contact_email": null
+        },
+        "buyer_details": {
+            "customer_name": "Tanmay",
+            "customer_company": null,
+            "customer_type": null,
+            "billing_address": null,
+            "shipping_address": null,
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": null,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": null,
+            "total_tax_amount": null,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 1509.3,
+            "amount_paid": 1509.3,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": null,
+            "sgst_amount": null,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "Amazon Pay",
+            "payment_transaction_id": "IDP04-2705369-7205795",
+            "payment_date": "2026-08-09"
+        },
+        "line_items": [],
+        "source_file": "4_538d8920_receipt21.png",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "UNKNOWN",
+            "line_items_count": 0,
+            "valid_line_items": 0,
+            "line_items_total": 0,
+            "grand_total": 1509.3,
+            "line_items_difference": 1509.3,
+            "accounting_total": null,
+            "accounting_difference": null,
+            "tax_breakdown_total": 0.0,
+            "tax_difference": null
+        },
+        "document_hash": "e5640ba6d977a0a12283402db4b624ade93908890e7fce5a2caacd62df751981",
+        "id": "da8dea02f434",
+        "request_id": "a07ff65bcb5d",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "af32354ebfe04b2c",
+        "receipt_original_filename": "receipt21.png"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "096650-2025",
+            "order_number": "315784",
+            "tracking_or_packet_id": null,
+            "invoice_date": "2025-03-24",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": null,
+            "nature_of_transaction": null,
+            "expense_category": "Electronics",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "RoboticsDNA.In",
+            "platform_or_marketplace": null,
+            "billing_address": "Roboticsdna- Godown No. 1, Anant Industrial Estate, 1st Kaman, Dangat Patil Nagar, Shivane, Pune, Maharashtra 411023",
+            "shipping_address": null,
+            "tax_id_gstin": "27AWKPT6559P1ZA",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 8329649598/ +91 7507177602",
+            "contact_email": "info@roboticsdna.in"
+        },
+        "buyer_details": {
+            "customer_name": "Krish Gupta",
+            "customer_company": "Bharati Vidyapeeth's College of Engineering Lavale Pune",
+            "customer_type": null,
+            "billing_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra Phone:+917219570360",
+            "shipping_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": null,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 3600.0,
+            "total_tax_amount": 660.42,
+            "shipping_and_handling_charges": 69.0,
+            "other_charges": null,
+            "grand_total": 4329.42,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 330.21,
+            "sgst_amount": 330.21,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "Manual Bank Transfer",
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "RDNA-D135",
+                "description": "JXCT Soil NPK Sensor 5V RS485",
+                "hsn_sac_code": "90278990",
+                "quantity": 1.0,
+                "unit_price": 3600.0,
+                "discount_amount": null,
+                "taxable_value": 3600.0,
+                "tax_percentage": 18.0,
+                "tax_amount": 648.0,
+                "total_item_amount": 4248.0
+            }
+        ],
+        "source_file": "2_7ed677be_receipt19.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "REVIEW_REQUIRED",
+            "line_items_count": 1,
+            "valid_line_items": 1,
+            "line_items_total": 4248.0,
+            "grand_total": 4329.42,
+            "line_items_difference": 81.42,
+            "accounting_total": 4329.42,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 660.42,
+            "tax_difference": 0.0
+        },
+        "document_hash": "cbb4b982226db943699a75142d1c8e718deb2973b268dd3f2136d4e180160021",
+        "id": "3e3ff4b058c7",
+        "request_id": "a07ff65bcb5d",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "1293a00fe91549c3",
+        "receipt_original_filename": "receipt19.jpg"
+    },
+    {
+        "document_metadata": {
+            "document_type": "tax_invoice",
+            "invoice_number": "097141-2025",
+            "order_number": "316688",
+            "tracking_or_packet_id": null,
+            "invoice_date": "2025-03-29",
+            "due_date": null,
+            "billing_period_start": null,
+            "billing_period_end": null,
+            "place_of_supply": "Maharashtra",
+            "nature_of_transaction": null,
+            "expense_category": "Electronics",
+            "currency_code": "INR"
+        },
+        "seller_details": {
+            "vendor_name": "RoboticsDNA.in",
+            "platform_or_marketplace": null,
+            "billing_address": "Roboticsdna- Godown No. 1, Anant Industrial Estate, 1st Kaman, Dangtat Patil Nagar, Shivane, Pune, Maharashtra 411023",
+            "shipping_address": "Roboticsdna- Godown No. 1, Anant Industrial Estate, 1st Kaman, Dangtat Patil Nagar, Shivane, Pune, Maharashtra 411023",
+            "tax_id_gstin": "27AWKPT6559P1ZA",
+            "pan_or_company_id": null,
+            "contact_phone": "+91 8329649598/ +91 7507177602",
+            "contact_email": "info@roboticsdna.in"
+        },
+        "buyer_details": {
+            "customer_name": "Krish Gupta",
+            "customer_company": "Bharati Vidyapeeth's College of Engineering Lavale Pune",
+            "customer_type": null,
+            "billing_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "shipping_address": "Bharati Vidyapeeth's College of Engineering Lavale Pune Krish Gupta at boy's hostel of bharati vidyapeeth college of engineering lavale pune pune 412115 Maharashtra",
+            "tax_id_gstin": null
+        },
+        "financial_totals": {
+            "gross_amount_pre_discount": 7698.66,
+            "total_discount_amount": null,
+            "taxable_amount_subtotal": 7698.66,
+            "total_tax_amount": 1385.78,
+            "shipping_and_handling_charges": null,
+            "other_charges": null,
+            "grand_total": 9084.44,
+            "amount_paid": null,
+            "balance_due": null
+        },
+        "tax_breakdown": {
+            "cgst_amount": 692.89,
+            "sgst_amount": 692.89,
+            "igst_amount": null,
+            "vat_amount": null,
+            "sales_tax_amount": null,
+            "tax_cess_amount": null
+        },
+        "payment_details": {
+            "payment_method": "Manual Bank Transfer",
+            "payment_transaction_id": null,
+            "payment_date": null
+        },
+        "line_items": [
+            {
+                "item_id_or_sku": "RDNA-D17",
+                "description": "MAX485 TTL To RS485",
+                "hsn_sac_code": "85423900",
+                "quantity": 1,
+                "unit_price": 18.64,
+                "discount_amount": null,
+                "taxable_value": 18.64,
+                "tax_percentage": 18.0,
+                "tax_amount": 3.36,
+                "total_item_amount": 22.0
+            },
+            {
+                "item_id_or_sku": "RDNA-C61.3",
+                "description": "APM 2.8 Flight Controller with Built in Compass",
+                "hsn_sac_code": "84733020",
+                "quantity": 1,
+                "unit_price": 5630.0,
+                "discount_amount": null,
+                "taxable_value": 5630.0,
+                "tax_percentage": 18.0,
+                "tax_amount": 1013.4,
+                "total_item_amount": 6643.4
+            },
+            {
+                "item_id_or_sku": "RDNA-B374.1",
+                "description": "APM/Pixhawk Power Module V6.0 Output BEC 3A XT60 Plug 28V 90A",
+                "hsn_sac_code": "84799090",
+                "quantity": 1,
+                "unit_price": 448.31,
+                "discount_amount": null,
+                "taxable_value": 448.31,
+                "tax_percentage": 18.0,
+                "tax_amount": 80.7,
+                "total_item_amount": 529.01
+            },
+            {
+                "item_id_or_sku": "RDNA-A316",
+                "description": "Anti-Vibration Shock Absorber for APM/KK/MWC/Pixhawk",
+                "hsn_sac_code": "85437099",
+                "quantity": 1,
+                "unit_price": 148.31,
+                "discount_amount": null,
+                "taxable_value": 148.31,
+                "tax_percentage": 18.0,
+                "tax_amount": 26.7,
+                "total_item_amount": 175.01
+            },
+            {
+                "item_id_or_sku": "RDNA-376.9",
+                "description": "Ublox NEO 7M GPS With Compass for APM 2.6/2.8 and Pixhau 2.4.6/2.4.8",
+                "hsn_sac_code": "85269120",
+                "quantity": 1,
+                "unit_price": 1270.34,
+                "discount_amount": null,
+                "taxable_value": 1270.34,
+                "tax_percentage": 18.0,
+                "tax_amount": 228.66,
+                "total_item_amount": 1499.0
+            },
+            {
+                "item_id_or_sku": "RDNA-E479",
+                "description": "ABS Plastic Landing Gear for Quadcopter (Pack of 4)",
+                "hsn_sac_code": "84799040",
+                "quantity": 1,
+                "unit_price": 141.53,
+                "discount_amount": null,
+                "taxable_value": 141.53,
+                "tax_percentage": 18.0,
+                "tax_amount": 25.48,
+                "total_item_amount": 167.01
+            },
+            {
+                "item_id_or_sku": "RDNA-B239.1",
+                "description": "NE555 SOIC-8 Timer (Pack of 5 ICs)",
+                "hsn_sac_code": "85423900",
+                "quantity": 1,
+                "unit_price": 41.53,
+                "discount_amount": null,
+                "taxable_value": 41.53,
+                "tax_percentage": 18.0,
+                "tax_amount": 7.48,
+                "total_item_amount": 49.01
+            }
+        ],
+        "source_file": "3_c6c959c3_receipt20.jpg",
+        "raw_ocr_text_reference": "Extracted directly via Gemini Multimodal Vision",
+        "validation": {
+            "status": "VALID",
+            "line_items_count": 7,
+            "valid_line_items": 7,
+            "line_items_total": 9084.44,
+            "grand_total": 9084.44,
+            "line_items_difference": 0.0,
+            "accounting_total": 9084.44,
+            "accounting_difference": 0.0,
+            "tax_breakdown_total": 1385.78,
+            "tax_difference": 0.0
+        },
+        "document_hash": "b9367464dfa0f96ab34718dba765ffe7c4cc5b974fa57362effb88f55d1ad933",
+        "id": "66512ccf1ab2",
+        "request_id": "a07ff65bcb5d",
+        "data_source": "ai_ocr",
+        "user_id": "krish",
+        "receipt_id": "f9ea4d5c8f3c4917",
+        "receipt_original_filename": "receipt20.jpg"
     }
 ]

@@ -462,7 +462,88 @@
       .nav-links { overflow-x: auto; width: 100%; padding-bottom: 4px; }
       .head { flex-direction: column; }
     }
+
+    /* Grouped Scenario Cards */
+    .deck-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+    .scenario-card {
+      background: #FDFCF7;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px -6px rgba(32, 48, 31, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .scenario-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--line);
+    }
+    .scenario-card-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .scenario-card-title {
+      font-family: 'Spectral', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .scenario-card-sub {
+      font-size: 11px;
+      color: var(--ink-faint);
+      margin-top: 2px;
+    }
+
+    /* Bullet Point Advisory List */
+    .cfo-bullet-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cfo-bullet-list li {
+      position: relative;
+      padding-left: 26px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .cfo-bullet-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      color: var(--brass);
+      font-size: 13px;
+    }
+    .cfo-bullet-list li b {
+      color: var(--forest);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      letter-spacing: .02em;
+      margin-right: 4px;
+    }
   </style>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
 
@@ -559,120 +640,153 @@
       </div>
 
       <!-- Simulation Form & Controls -->
-      <form id="simForm" class="deck-section" onsubmit="event.preventDefault(); triggerSimulation();">
+      <form id="simForm" class="deck-section" novalidate onsubmit="event.preventDefault(); triggerSimulation();">
         <div class="deck-header">
           <div>
             <h2>"What-If" Life & Cash Flow Scenario Controls</h2>
             <div style="font-size: 12px; color: var(--ink-soft); margin-top: 3px;">
-              Adjust savings, income changes, and planned life events to see instant changes to your financial lifeline.
+              Live interactive model: adjust savings, income inflows, lifestyle cuts, and planned life events with instant recalculation.
             </div>
           </div>
           <button type="button" class="btn-reset" onclick="resetForm()">↺ Reset</button>
         </div>
 
-        <div class="deck-grid">
-          <!-- 1. Savings -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>Savings / Liquid Bank Fund</span>
-              <span class="control-val-badge" id="lbl-savings">₹{{ "{:,.0f}".format(simulation.inputs.savings_balance) }}</span>
+        <div class="deck-cards">
+          <!-- CARD 1: LIQUIDITY & INFLOW -->
+          <div class="scenario-card">
+            <div class="scenario-card-header">
+              <div class="scenario-card-icon">💳</div>
+              <div>
+                <div class="scenario-card-title">Liquidity & Inflows</div>
+                <div class="scenario-card-sub">Emergency fund & incoming revenue</div>
+              </div>
             </div>
-            <div class="slider-wrap">
-              <input type="range" id="savings_balance" min="10000" max="5000000" step="10000" value="{{ simulation.inputs.savings_balance }}" oninput="syncVal('savings_balance', 'lbl-savings', '₹')">
-              <input type="number" class="num-input" id="num-savings_balance" value="{{ simulation.inputs.savings_balance }}" onchange="syncNum('savings_balance', this.value)">
+
+            <!-- Savings -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Savings / Emergency Fund</span>
+                <span class="control-val-badge" id="lbl-savings">₹{{ "{:,.0f}".format(simulation.inputs.savings_balance) }}</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="savings_balance" min="0" max="5000000" step="5000" value="{{ "{:.0f}".format(simulation.inputs.savings_balance) }}" oninput="syncVal('savings_balance', 'lbl-savings', '₹')">
+                <input type="number" step="any" class="num-input" id="num-savings_balance" value="{{ "{:.0f}".format(simulation.inputs.savings_balance) }}" onchange="syncNum('savings_balance', this.value)">
+              </div>
+              <span class="control-hint">Liquid checking & emergency cash reserves</span>
             </div>
-            <span class="control-hint">Your current available emergency fund & checking cash</span>
+
+            <!-- Monthly Income -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Monthly Inflow (Salary / Revenue)</span>
+                <span class="control-val-badge" id="lbl-income">₹{{ "{:,.0f}".format(simulation.inputs.monthly_income) }}</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="monthly_income" min="0" max="500000" step="5000" value="{{ "{:.0f}".format(simulation.inputs.monthly_income) }}" oninput="syncVal('monthly_income', 'lbl-income', '₹')">
+                <input type="number" step="any" class="num-input" id="num-monthly_income" value="{{ "{:.0f}".format(simulation.inputs.monthly_income) }}" onchange="syncNum('monthly_income', this.value)">
+              </div>
+              <span class="control-hint">Monthly take-home salary or net sales</span>
+            </div>
+
+            <!-- Expected Income Change % -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Expected Income Change</span>
+                <span class="control-val-badge" id="lbl-income-pct">{{ "{:+.0f}".format(simulation.inputs.income_change_pct) }}%</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="income_change_pct" min="-100" max="100" step="5" value="{{ "{:.0f}".format(simulation.inputs.income_change_pct) }}" oninput="syncVal('income_change_pct', 'lbl-income-pct', '', '%')">
+                <input type="number" step="any" class="num-input" id="num-income_change_pct" value="{{ "{:.0f}".format(simulation.inputs.income_change_pct) }}" onchange="syncNum('income_change_pct', this.value)">
+              </div>
+              <span class="control-hint">-100% for job loss, +10% to +30% for promotion/hike</span>
+            </div>
           </div>
 
-          <!-- 2. Baseline Monthly Expenses -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>Base Monthly Living Expenses</span>
-              <span class="control-val-badge" id="lbl-burn">₹{{ "{:,.0f}".format(simulation.inputs.baseline_monthly_expenses) }}</span>
+          <!-- CARD 2: LIVING EXPENSES & CUTS -->
+          <div class="scenario-card">
+            <div class="scenario-card-header">
+              <div class="scenario-card-icon">✂️</div>
+              <div>
+                <div class="scenario-card-title">Living Outflows & Cuts</div>
+                <div class="scenario-card-sub">Essentials, lifestyle trimming & EMIs</div>
+              </div>
             </div>
-            <div class="slider-wrap">
-              <input type="range" id="baseline_monthly_expenses" min="5000" max="500000" step="5000" value="{{ simulation.inputs.baseline_monthly_expenses }}" oninput="syncVal('baseline_monthly_expenses', 'lbl-burn', '₹')">
-              <input type="number" class="num-input" id="num-baseline_monthly_expenses" value="{{ simulation.inputs.baseline_monthly_expenses }}" onchange="syncNum('baseline_monthly_expenses', this.value)">
+
+            <!-- Base Monthly Expenses (FIXED lbl-burn & step validation) -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Base Monthly Living Expenses</span>
+                <span class="control-val-badge" id="lbl-burn">₹{{ "{:,.0f}".format(simulation.inputs.baseline_monthly_expenses) }}</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="baseline_monthly_expenses" min="1000" max="500000" step="1000" value="{{ "{:.0f}".format(simulation.inputs.baseline_monthly_expenses) }}" oninput="syncVal('baseline_monthly_expenses', 'lbl-burn', '₹')">
+                <input type="number" step="any" class="num-input" id="num-baseline_monthly_expenses" value="{{ "{:.0f}".format(simulation.inputs.baseline_monthly_expenses) }}" onchange="syncNum('baseline_monthly_expenses', this.value)">
+              </div>
+              <span class="control-hint">Rent, groceries, utilities, EMIs based on ledger</span>
             </div>
-            <span class="control-hint">Normal monthly essentials: rent, groceries, EMIs, utilities</span>
+
+            <!-- Expense Trim % -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Lifestyle / Opex Cut</span>
+                <span class="control-val-badge" id="lbl-cut-pct">{{ "{:.0f}".format(simulation.inputs.expense_cut_pct) }}%</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="expense_cut_pct" min="0" max="60" step="5" value="{{ "{:.0f}".format(simulation.inputs.expense_cut_pct) }}" oninput="syncVal('expense_cut_pct', 'lbl-cut-pct', '', '%')">
+                <input type="number" step="any" class="num-input" id="num-expense_cut_pct" value="{{ "{:.0f}".format(simulation.inputs.expense_cut_pct) }}" onchange="syncNum('expense_cut_pct', this.value)">
+              </div>
+              <span class="control-hint">Trimming dining, shopping & unused subscriptions</span>
+            </div>
+
+            <!-- Extra Monthly Expenses -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Extra Monthly Additions (EMIs/Tuition)</span>
+                <span class="control-val-badge" id="lbl-extra">₹{{ "{:,.0f}".format(simulation.inputs.extra_monthly_expense) }}</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="extra_monthly_expense" min="0" max="200000" step="2500" value="{{ "{:.0f}".format(simulation.inputs.extra_monthly_expense) }}" oninput="syncVal('extra_monthly_expense', 'lbl-extra', '₹')">
+                <input type="number" step="any" class="num-input" id="num-extra_monthly_expense" value="{{ "{:.0f}".format(simulation.inputs.extra_monthly_expense) }}" onchange="syncNum('extra_monthly_expense', this.value)">
+              </div>
+              <span class="control-hint">New loan EMI, team hire, school tuition, or new rent</span>
+            </div>
           </div>
 
-          <!-- 3. Monthly Inflow -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>Monthly Inflow (Salary / Revenue)</span>
-              <span class="control-val-badge" id="lbl-income">₹{{ "{:,.0f}".format(simulation.inputs.monthly_income) }}</span>
+          <!-- CARD 3: PLANNED LIFE EVENTS -->
+          <div class="scenario-card">
+            <div class="scenario-card-header">
+              <div class="scenario-card-icon">🎯</div>
+              <div>
+                <div class="scenario-card-title">Planned Major Events</div>
+                <div class="scenario-card-sub">Capex, vacations, down-payments</div>
+              </div>
             </div>
-            <div class="slider-wrap">
-              <input type="range" id="monthly_income" min="0" max="500000" step="5000" value="{{ simulation.inputs.monthly_income }}" oninput="syncVal('monthly_income', 'lbl-income', '₹')">
-              <input type="number" class="num-input" id="num-monthly_income" value="{{ simulation.inputs.monthly_income }}" onchange="syncNum('monthly_income', this.value)">
-            </div>
-            <span class="control-hint">Expected monthly take-home salary or sales revenue</span>
-          </div>
 
-          <!-- 4. Expected Income Change % -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>Expected Income Change</span>
-              <span class="control-val-badge" id="lbl-income-pct">{{ "{:+.0f}".format(simulation.inputs.income_change_pct) }}%</span>
+            <!-- One-Time Planned Expense -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>One-Time Big Expense</span>
+                <span class="control-val-badge" id="lbl-capex">₹{{ "{:,.0f}".format(simulation.inputs.one_time_expense) }}</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="one_time_expense" min="0" max="500000" step="5000" value="{{ "{:.0f}".format(simulation.inputs.one_time_expense) }}" oninput="syncVal('one_time_expense', 'lbl-capex', '₹')">
+                <input type="number" step="any" class="num-input" id="num-one_time_expense" value="{{ "{:.0f}".format(simulation.inputs.one_time_expense) }}" onchange="syncNum('one_time_expense', this.value)">
+              </div>
+              <span class="control-hint">Holiday travel, down payment, laptop, medical</span>
             </div>
-            <div class="slider-wrap">
-              <input type="range" id="income_change_pct" min="-100" max="100" step="5" value="{{ simulation.inputs.income_change_pct }}" oninput="syncVal('income_change_pct', 'lbl-income-pct', '', '%')">
-              <input type="number" class="num-input" id="num-income_change_pct" value="{{ simulation.inputs.income_change_pct }}" onchange="syncNum('income_change_pct', this.value)">
-            </div>
-            <span class="control-hint">-100% for job loss, +10% to +30% for promotion/hike</span>
-          </div>
 
-          <!-- 5. Expense Trim % -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>Lifestyle / Opex Cut</span>
-              <span class="control-val-badge" id="lbl-cut-pct">{{ "{:.0f}".format(simulation.inputs.expense_cut_pct) }}%</span>
+            <!-- Planned Month Target -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Planned Month for Big Expense</span>
+                <span class="control-val-badge" id="lbl-month">Month {{ simulation.inputs.one_time_month }}</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="one_time_month" min="1" max="18" step="1" value="{{ "{:.0f}".format(simulation.inputs.one_time_month) }}" oninput="syncVal('one_time_month', 'lbl-month', 'Month ')">
+                <input type="number" step="1" class="num-input" id="num-one_time_month" value="{{ "{:.0f}".format(simulation.inputs.one_time_month) }}" onchange="syncNum('one_time_month', this.value)">
+              </div>
+              <span class="control-hint">Which upcoming month this purchase occurs</span>
             </div>
-            <div class="slider-wrap">
-              <input type="range" id="expense_cut_pct" min="0" max="60" step="5" value="{{ simulation.inputs.expense_cut_pct }}" oninput="syncVal('expense_cut_pct', 'lbl-cut-pct', '', '%')">
-              <input type="number" class="num-input" id="num-expense_cut_pct" value="{{ simulation.inputs.expense_cut_pct }}" onchange="syncNum('expense_cut_pct', this.value)">
-            </div>
-            <span class="control-hint">Savings by reducing dining, shopping, and subscriptions</span>
-          </div>
-
-          <!-- 6. Extra Monthly Expenses -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>Extra Monthly Additions (EMIs/Hires)</span>
-              <span class="control-val-badge" id="lbl-extra">₹{{ "{:,.0f}".format(simulation.inputs.extra_monthly_expense) }}</span>
-            </div>
-            <div class="slider-wrap">
-              <input type="range" id="extra_monthly_expense" min="0" max="200000" step="2500" value="{{ simulation.inputs.extra_monthly_expense }}" oninput="syncVal('extra_monthly_expense', 'lbl-extra', '₹')">
-              <input type="number" class="num-input" id="num-extra_monthly_expense" value="{{ simulation.inputs.extra_monthly_expense }}" onchange="syncNum('extra_monthly_expense', this.value)">
-            </div>
-            <span class="control-hint">New loan EMI, team hire, school tuition, or new rent</span>
-          </div>
-
-          <!-- 7. One-Time Planned Expense -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>One-Time Big Expense</span>
-              <span class="control-val-badge" id="lbl-capex">₹{{ "{:,.0f}".format(simulation.inputs.one_time_expense) }}</span>
-            </div>
-            <div class="slider-wrap">
-              <input type="range" id="one_time_expense" min="0" max="500000" step="10000" value="{{ simulation.inputs.one_time_expense }}" oninput="syncVal('one_time_expense', 'lbl-capex', '₹')">
-              <input type="number" class="num-input" id="num-one_time_expense" value="{{ simulation.inputs.one_time_expense }}" onchange="syncNum('one_time_expense', this.value)">
-            </div>
-            <span class="control-hint">Major purchase: holiday trip, down payment, laptop, medical</span>
-          </div>
-
-          <!-- 8. One-Time Month Target -->
-          <div class="control-group">
-            <div class="control-label">
-              <span>Planned Month for Big Expense</span>
-              <span class="control-val-badge" id="lbl-month">Month {{ simulation.inputs.one_time_month }}</span>
-            </div>
-            <div class="slider-wrap">
-              <input type="range" id="one_time_month" min="1" max="18" step="1" value="{{ simulation.inputs.one_time_month }}" oninput="syncVal('one_time_month', 'lbl-month', 'Month ')">
-              <input type="number" class="num-input" id="num-one_time_month" value="{{ simulation.inputs.one_time_month }}" onchange="syncNum('one_time_month', this.value)">
-            </div>
-            <span class="control-hint">Which upcoming month this planned purchase will occur</span>
           </div>
         </div>
 
@@ -711,26 +825,37 @@
     </div>
   </div>
 
-  <script>
+    <script>
+    let simDebounceTimer = null;
+    function liveSimulate() {
+      clearTimeout(simDebounceTimer);
+      simDebounceTimer = setTimeout(() => {
+        triggerSimulation();
+      }, 160);
+    }
+
     function syncVal(sliderId, labelId, prefix = '', suffix = '') {
       const slider = document.getElementById(sliderId);
       const numInput = document.getElementById('num-' + sliderId);
       const label = document.getElementById(labelId);
-      const val = parseFloat(slider.value) || 0;
+      const rawVal = parseFloat(slider.value) || 0;
+      const val = (sliderId === 'income_change_pct' || sliderId === 'expense_cut_pct') ? rawVal : Math.round(rawVal);
       if (numInput) numInput.value = val;
       if (label) {
         if (prefix === '₹') {
-          label.textContent = '₹' + val.toLocaleString('en-IN');
+          label.textContent = '₹' + Math.round(val).toLocaleString('en-IN');
         } else {
           label.textContent = prefix + (val > 0 && suffix === '%' ? '+' : '') + val + suffix;
         }
       }
+      liveSimulate();
     }
 
     function syncNum(sliderId, val) {
       const slider = document.getElementById(sliderId);
       if (slider) {
-        slider.value = val;
+        const rawVal = parseFloat(val) || 0;
+        slider.value = (sliderId === 'income_change_pct' || sliderId === 'expense_cut_pct') ? rawVal : Math.round(rawVal);
         slider.dispatchEvent(new Event('input'));
       }
     }
@@ -787,9 +912,18 @@
     function runInjectedScripts(container) {
       const scripts = container.querySelectorAll('script');
       scripts.forEach(s => {
-        const newScript = document.createElement('script');
-        newScript.text = s.text;
-        document.body.appendChild(newScript).parentNode.removeChild(newScript);
+        try {
+          const newScript = document.createElement('script');
+          if (s.src) {
+            newScript.src = s.src;
+          } else {
+            newScript.textContent = s.textContent;
+          }
+          document.body.appendChild(newScript);
+          newScript.remove();
+        } catch (e) {
+          console.warn('Plotly script refresh notice:', e);
+        }
       });
     }
 

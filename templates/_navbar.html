@@ -102,6 +102,26 @@
   .aicfo-nav-link.logout:hover {
     background: #F4E7E3;
   }
+  .aicfo-install-btn {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    border: 1px solid #20402F;
+    background: #20402F;
+    color: #F3F1E3;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-left: 4px;
+  }
+  .aicfo-install-btn.show { display: inline-flex; }
+  .aicfo-install-btn:hover { background: #152B20; }
   .aicfo-nav-icon {
     font-size: 12px;
     line-height: 1;
@@ -209,6 +229,7 @@
     <a href="/ledger" class="aicfo-nav-link {% if _active == 'ledger' %}active{% endif %}">
       <span class="aicfo-nav-icon">▤</span> Ledger
     </a>
+    <button type="button" class="aicfo-install-btn" id="aicfoInstallBtn">⬇ Install</button>
     <a href="/logout" class="aicfo-nav-link logout">
       <span class="aicfo-nav-icon">↪</span> Logout
     </a>
@@ -226,5 +247,46 @@
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     }
+
+    // Ensure PWA manifest & meta tags exist on every authenticated page
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const m = document.createElement('link');
+      m.rel = 'manifest';
+      m.href = '/manifest.json';
+      document.head.appendChild(m);
+    }
+    if (!document.querySelector('meta[name="theme-color"]')) {
+      const t = document.createElement('meta');
+      t.name = 'theme-color';
+      t.content = '#20402F';
+      document.head.appendChild(t);
+    }
+    if ('serviceWorker' in navigator && !window._aicfoSwRegistered) {
+      window._aicfoSwRegistered = true;
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // Auto-show "Install" button when Chrome/Edge/Android allows PWA install
+    const installBtn = document.getElementById('aicfoInstallBtn');
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.classList.add('show');
+    });
+    if (installBtn && !installBtn.dataset.bound) {
+      installBtn.dataset.bound = '1';
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.remove('show');
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      if (installBtn) installBtn.classList.remove('show');
+    });
   })();
 </script>

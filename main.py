@@ -6,6 +6,7 @@ if hasattr(sys.stderr, "reconfigure"):
 
 from fastapi import Body, Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from typing import List, Optional
 import asyncio
@@ -80,6 +81,22 @@ from runway_simulator import (
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI()
+Path("static/icons").mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+@app.get("/manifest.json")
+async def pwa_manifest():
+    return FileResponse("static/manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def pwa_service_worker():
+    return FileResponse(
+        "static/sw.js",
+        media_type="application/javascript",
+        headers={"Service-Worker-Allowed": "/"},
+    )
 
 templates = Jinja2Templates(directory="templates")
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -161,9 +178,14 @@ def get_password_hash(password: str) -> str:
     return hashed_password.decode('utf-8')
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    password_byte_enc = plain_password.encode('utf-8')
-    hashed_password_bytes = hashed_password.encode('utf-8')
-    return bcrypt.checkpw(password_byte_enc, hashed_password_bytes)
+    if not hashed_password:
+        return False
+    try:
+        password_byte_enc = plain_password.encode('utf-8')
+        hashed_password_bytes = hashed_password.encode('utf-8')
+        return bcrypt.checkpw(password_byte_enc, hashed_password_bytes)
+    except ValueError:
+        return False
 
 def get_current_user(request: Request, db: Session = Depends(get_db)):
     token = request.cookies.get("access_token")
@@ -265,7 +287,14 @@ async def login(
 @app.get("/logout")
 async def logout():
     response = RedirectResponse(url="/auth", status_code=302)
-    response.delete_cookie("access_token")
+    COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
+    response.delete_cookie(
+        key="access_token",
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=COOKIE_SECURE,
+    )
     return response
 
 

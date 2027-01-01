@@ -598,42 +598,9 @@
 <body>
 
 <!-- STICKY TOP NAVBAR -->
-<nav class="navbar no-print">
-  <a href="/" class="brand" aria-label="aiCFO Dashboard">
-    <div class="brand-mark">C</div>
-    <div class="brand-copy">
-      <div class="brand-name">aiCFO</div>
-      <div class="brand-tagline">Intelligent Finance</div>
-    </div>
-  </a>
-
-  <div class="nav-links" id="navLinks">
-    <a href="/" class="nav-link">
-      <span class="nav-icon">⌂</span> Dashboard
-    </a>
-    <a href="/simulator" class="nav-link">
-      <span class="nav-icon">⚡</span> Runway Simulator
-    </a>
-    <a href="/reports" class="nav-link active">
-      <span class="nav-icon">📊</span> Reports
-    </a>
-    <a href="/upi" class="nav-link">
-      <span class="nav-icon">⚡</span> Live UPI
-    </a>
-    <a href="/review" class="nav-link">
-      <span class="nav-icon">✓</span> Review{% if metrics and metrics.pending_review_total %} <span style="background:var(--stamp);color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-left:4px;">{{ metrics.pending_review_total }}</span>{% endif %}
-    </a>
-    <a href="/receipts" class="nav-link">
-      <span class="nav-icon">▣</span> Receipt Vault
-    </a>
-    <a href="/ledger" class="nav-link">
-      <span class="nav-icon">▤</span> Ledger
-    </a>
-    <a href="/logout" class="nav-link" style="color: var(--stamp);">
-      <span class="nav-icon">↪</span> Logout
-    </a>
-  </div>
-</nav>
+{% set active_nav = 'reports' %}
+{% set nav_width = '1180px' %}
+{% include "_navbar.html" %}
 
 <div class="sheet">
 

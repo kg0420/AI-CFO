@@ -326,28 +326,9 @@
 </head>
 <body>
 
-<nav class="navbar">
-  <a href="/" class="brand">
-    <div class="brand-mark">C</div>
-    <div>
-      <div class="brand-name">aiCFO</div>
-      <div class="brand-tagline">Intelligent Finance</div>
-    </div>
-  </a>
-  <div class="nav-links">
-    <a href="/" class="nav-link">⌂ Dashboard</a>
-    <a href="/simulator" class="nav-link">⚡ Simulator</a>
-    <a href="/reports" class="nav-link">📊 Reports</a>
-    <a href="/upi" class="nav-link">⚡ Live UPI</a>
-    <a href="/review" class="nav-link active">
-      ✓ Review
-      <span class="nav-badge {% if not review_count %}zero{% endif %}" id="navReviewBadge">{{ review_count or 0 }}</span>
-    </a>
-    <a href="/receipts" class="nav-link">▣ Vault</a>
-    <a href="/ledger" class="nav-link">▤ Ledger</a>
-    <a href="/logout" class="nav-link" style="color: var(--stamp);">↪ Logout</a>
-  </div>
-</nav>
+{% set active_nav = 'review' %}
+{% set nav_width = '1280px' %}
+{% include "_navbar.html" %}
 
 <main class="shell">
   <div class="page-head">

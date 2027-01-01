@@ -1,0 +1,230 @@
+{% set _active = active_nav | default('') %}
+{% set _review_cnt = review_count if (review_count is defined and review_count is not none) else ((metrics.pending_review_total if (metrics is defined and metrics and metrics.pending_review_total is defined) else 0)) %}
+<style>
+  .aicfo-nav {
+    position: sticky;
+    top: 12px;
+    z-index: 200;
+    width: min({{ nav_width | default('1240px') }}, calc(100% - 24px));
+    margin: 12px auto 20px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 14px;
+    background: rgba(251, 250, 242, 0.97);
+    border: 1px solid #C9D4BE;
+    border-radius: 7px;
+    box-shadow: 0 12px 28px -18px rgba(32, 48, 31, 0.22);
+    backdrop-filter: blur(10px);
+    box-sizing: border-box;
+    font-family: 'Work Sans', sans-serif;
+  }
+  .aicfo-nav * { box-sizing: border-box; }
+  .aicfo-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #20301F;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .aicfo-brand-mark {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #20402F;
+    color: #F3F1E3;
+    border-radius: 5px;
+    font-family: 'Spectral', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .aicfo-brand-name {
+    font-family: 'Spectral', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    color: #20301F;
+  }
+  .aicfo-brand-tag {
+    margin-top: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #8B9682;
+    line-height: 1;
+  }
+  .aicfo-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  .aicfo-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    color: #57644F;
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background .15s ease, color .15s ease;
+    line-height: 1;
+  }
+  .aicfo-nav-link:hover {
+    color: #20301F;
+    background: #EFEDDF;
+  }
+  .aicfo-nav-link.active {
+    color: #A5382B;
+    background: #F3ECE0;
+  }
+  .aicfo-nav-link.logout {
+    color: #A5382B;
+    margin-left: 4px;
+    border-left: 1px solid #DCE2D3;
+    border-radius: 0 5px 5px 0;
+    padding-left: 12px;
+  }
+  .aicfo-nav-link.logout:hover {
+    background: #F4E7E3;
+  }
+  .aicfo-nav-icon {
+    font-size: 12px;
+    line-height: 1;
+    opacity: .88;
+  }
+  .aicfo-nav-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #A5382B;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .aicfo-nav-badge.zero { display: none; }
+  .aicfo-nav-toggle {
+    display: none;
+    border: 1px solid #C9D4BE;
+    background: #FBFAF2;
+    color: #20301F;
+    width: 38px;
+    height: 38px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (max-width: 980px) {
+    .aicfo-nav {
+      flex-wrap: wrap;
+      padding: 8px 12px;
+    }
+    .aicfo-nav-toggle {
+      display: inline-flex;
+    }
+    .aicfo-nav-links {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px solid #DCE2D3;
+    }
+    .aicfo-nav-links.open {
+      display: flex;
+    }
+    .aicfo-nav-link {
+      padding: 10px 12px;
+      font-size: 11.5px;
+    }
+    .aicfo-nav-link.logout {
+      margin-left: 0;
+      border-left: none;
+      border-top: 1px solid #DCE2D3;
+      border-radius: 5px;
+      padding-left: 12px;
+      margin-top: 4px;
+    }
+  }
+  @media print {
+    .aicfo-nav { display: none !important; }
+  }
+</style>
+
+<nav class="aicfo-nav no-print" aria-label="Primary Navigation">
+  <a href="/" class="aicfo-brand">
+    <div class="aicfo-brand-mark">C</div>
+    <div>
+      <div class="aicfo-brand-name">aiCFO</div>
+      <div class="aicfo-brand-tag">Intelligent Finance</div>
+    </div>
+  </a>
+
+  <button type="button" class="aicfo-nav-toggle" id="aicfoNavToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+  <div class="aicfo-nav-links" id="aicfoNavLinks">
+    <a href="/" class="aicfo-nav-link {% if _active == 'dashboard' %}active{% endif %}">
+      <span class="aicfo-nav-icon">⌂</span> Dashboard
+    </a>
+    <a href="/simulator" class="aicfo-nav-link {% if _active == 'simulator' %}active{% endif %}">
+      <span class="aicfo-nav-icon">◷</span> Simulator
+    </a>
+    <a href="/reports" class="aicfo-nav-link {% if _active == 'reports' %}active{% endif %}">
+      <span class="aicfo-nav-icon">📊</span> Reports
+    </a>
+    <a href="/upi" class="aicfo-nav-link {% if _active == 'upi' %}active{% endif %}">
+      <span class="aicfo-nav-icon">⚡</span> Live UPI
+    </a>
+    <a href="/review" class="aicfo-nav-link {% if _active == 'review' %}active{% endif %}">
+      <span class="aicfo-nav-icon">✓</span> Review
+      <span class="aicfo-nav-badge {% if not _review_cnt %}zero{% endif %}" id="navReviewBadge">{{ _review_cnt or 0 }}</span>
+    </a>
+    <a href="/receipts" class="aicfo-nav-link {% if _active == 'receipts' %}active{% endif %}">
+      <span class="aicfo-nav-icon">▣</span> Vault
+    </a>
+    <a href="/ledger" class="aicfo-nav-link {% if _active == 'ledger' %}active{% endif %}">
+      <span class="aicfo-nav-icon">▤</span> Ledger
+    </a>
+    <a href="/logout" class="aicfo-nav-link logout">
+      <span class="aicfo-nav-icon">↪</span> Logout
+    </a>
+  </div>
+</nav>
+
+<script>
+  (function () {
+    const btn = document.getElementById('aicfoNavToggle');
+    const links = document.getElementById('aicfoNavLinks');
+    if (btn && links && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const open = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+  })();
+</script>

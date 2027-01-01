@@ -232,25 +232,9 @@
 </style>
 </head>
 <body>
-<nav class="navbar">
-  <a href="/" class="brand">
-    <div class="brand-mark">C</div>
-    <div>
-      <div class="brand-name">aiCFO</div>
-      <div class="brand-tagline">Intelligent Finance</div>
-    </div>
-  </a>
-  <div class="nav-links">
-    <a href="/" class="nav-link">⌂ Dashboard</a>
-    <a href="/upi" class="nav-link active">⚡ Live UPI</a>
-    <a href="/simulator" class="nav-link">◷ Simulator</a>
-    <a href="/reports" class="nav-link">📊 Reports</a>
-    <a href="/review" class="nav-link">✓ Review{% if review_count %} <span class="nav-badge">{{ review_count }}</span>{% endif %}</a>
-    <a href="/receipts" class="nav-link">▣ Vault</a>
-    <a href="/ledger" class="nav-link">▤ Ledger</a>
-    <a href="/logout" class="nav-link" style="color: var(--stamp);">↪ Logout</a>
-  </div>
-</nav>
+{% set active_nav = 'upi' %}
+{% set nav_width = '1320px' %}
+{% include "_navbar.html" %}
 
 <main class="shell">
   <div class="head">

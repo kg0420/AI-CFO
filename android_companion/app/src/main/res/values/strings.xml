@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">aiCFO UPI Sync</string>
-    <string name="notification_listener_label">aiCFO UPI Notification Listener</string>
+    <string name="app_name">AI CFO</string>
+    <string name="notification_listener_label">AI CFO UPI Notification Listener</string>
 </resources>

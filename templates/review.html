@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aiCFO — Review Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EFEDDF;
+    --paper-card: #FBFAF2;
+    --line: #D8DECB;
+    --line-strong: #C3CBB4;
+    --ink: #20301F;
+    --ink-soft: #57644F;
+    --ink-faint: #8B9682;
+    --stamp: #A5382B;
+    --stamp-tint: #F4E7E3;
+    --brass: #A9822F;
+    --brass-tint: #F2ECD9;
+    --forest: #20402F;
+    --forest-dark: #152B20;
+    --mint: #5F7A5A;
+    --mint-tint: #E8F0E5;
+    --shadow: rgba(32, 48, 31, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--paper);
+    background-image:
+      repeating-linear-gradient(to bottom, transparent 0 30px, #E4E2D2 30px 31px),
+      radial-gradient(1100px 500px at 10% -10%, rgba(169,130,47,0.07), transparent 55%);
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    padding: 14px 16px 56px;
+  }
+
+  /* ---------- navbar ---------- */
+  .navbar {
+    position: sticky;
+    top: 12px;
+    z-index: 100;
+    width: min(1360px, calc(100% - 12px));
+    margin: 0 auto 20px;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 14px;
+    background: rgba(251, 250, 242, 0.96);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px -20px var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; flex-shrink: 0; }
+  .brand-mark {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    background: var(--forest); color: #F3F1E3; border-radius: 4px;
+    font-family: 'Spectral', serif; font-size: 20px; font-weight: 700;
+  }
+  .brand-name { font-family: 'Spectral', serif; font-size: 20px; font-weight: 700; line-height: 1; }
+  .brand-tagline { margin-top: 3px; font-family: 'IBM Plex Mono', monospace; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-link {
+    position: relative; display: flex; align-items: center; gap: 6px;
+    padding: 8px 11px; border-radius: 4px; color: var(--ink-soft); text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; transition: color .2s, background .2s;
+  }
+  .nav-link:hover { color: var(--ink); background: var(--paper); }
+  .nav-link.active { color: var(--stamp); background: #F3EFE3; }
+  .nav-link.active::after {
+    content: ""; position: absolute; left: 11px; right: 11px; bottom: 3px;
+    height: 1px; background: var(--stamp); opacity: .7;
+  }
+  .nav-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--stamp); color: #fff; font-size: 9.5px; font-weight: 600;
+  }
+  .nav-badge.zero { display: none; }
+
+  /* ---------- main shell ---------- */
+  .shell {
+    width: min(1360px, calc(100% - 12px));
+    margin: 0 auto;
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 18px 44px -18px var(--shadow);
+    padding: clamp(18px, 2.5vw, 30px);
+  }
+
+  .page-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; border-bottom: 1.5px solid var(--line-strong); padding-bottom: 16px; margin-bottom: 18px;
+  }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--brass); margin-bottom: 4px;
+  }
+  h1 { font-family: 'Spectral', serif; font-size: clamp(24px, 3vw, 32px); margin: 0; line-height: 1.1; }
+  .sub { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+
+  .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filter-btn {
+    border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink-soft);
+    padding: 7px 12px; border-radius: 4px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .04em; transition: all .15s;
+  }
+  .filter-btn:hover { color: var(--ink); border-color: var(--brass); }
+  .filter-btn.active { background: var(--forest); color: #F3F1E3; border-color: var(--forest); }
+
+  /* ---------- queue strip ---------- */
+  .queue-strip {
+    display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 18px;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  .queue-item {
+    flex: 0 0 220px; text-align: left; cursor: pointer;
+    background: var(--paper); border: 1px solid var(--line-strong); border-radius: 5px;
+    padding: 10px 12px; transition: border-color .15s, background .15s, transform .1s;
+    color: var(--ink);
+  }
+  .queue-item:hover { border-color: var(--brass); transform: translateY(-1px); }
+  .queue-item.selected { background: #fff; border: 1.5px solid var(--forest); box-shadow: 0 6px 18px -12px var(--shadow); }
+  .qi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .qi-vendor { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qi-meta { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 3px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .04em; flex-shrink: 0;
+  }
+  .status-REVIEW_REQUIRED { background: var(--stamp-tint); color: var(--stamp); border: 1px solid #E5CDC7; }
+  .status-UNKNOWN { background: var(--brass-tint); color: #805F19; border: 1px solid #DFCFA2; }
+  .status-VALID, .status-VERIFIED { background: var(--mint-tint); color: var(--forest); border: 1px solid #BFCFB9; }
+
+  /* ---------- split workspace ---------- */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 1.3fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .pane {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; background: #E7E4D3; border-bottom: 1px solid var(--line-strong);
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .viewer-tools { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tool-btn {
+    border: 1px solid var(--line-strong); background: var(--paper-card); color: var(--ink);
+    padding: 4px 8px; border-radius: 3px; cursor: pointer; text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600;
+  }
+  .tool-btn:hover { background: #fff; border-color: var(--forest); }
+
+  .viewer-stage {
+    position: sticky;
+    top: 84px;
+    max-height: 78vh;
+    overflow: auto;
+    background: #DCD9C8;
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .viewer-stage img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 3px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+    transition: transform .15s ease;
+    transform-origin: center center;
+  }
+  .no-receipt-box {
+    text-align: center; color: var(--ink-soft); padding: 36px 20px; max-width: 320px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .no-receipt-box .icon { font-size: 32px; margin-bottom: 8px; opacity: .7; }
+
+  /* ---------- editor pane ---------- */
+  .editor-body { padding: 16px; background: var(--paper-card); }
+
+  .diff-strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .diff-card {
+    padding: 10px 12px; border-radius: 4px; border: 1px solid var(--line-strong);
+    background: var(--paper); font-family: 'IBM Plex Mono', monospace;
+  }
+  .diff-card.warn { background: var(--stamp-tint); border-color: #E2BEB5; }
+  .diff-card.ok { background: var(--mint-tint); border-color: #BFCFB9; }
+  .diff-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+  .diff-val { font-size: 15px; font-weight: 700; margin-top: 3px; color: var(--ink); }
+  .diff-card.warn .diff-val { color: var(--stamp); }
+  .diff-card.ok .diff-val { color: var(--forest); }
+  .diff-note { font-size: 9.5px; color: var(--ink-soft); margin-top: 2px; }
+
+  .form-section-title {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--brass);
+    margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px dashed var(--line-strong);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px;
+  }
+  .form-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field label {
+    display: block; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
+    text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 3px;
+    background: #fff; color: var(--ink); font-family: 'Work Sans', sans-serif; font-size: 13px;
+  }
+  .field input.num { font-family: 'IBM Plex Mono', monospace; text-align: right; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 2px rgba(32,64,47,0.1); }
+
+  details.tax-details {
+    margin-top: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); padding: 8px 12px;
+  }
+  details.tax-details summary {
+    cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft);
+  }
+  details.tax-details[open] summary { margin-bottom: 10px; }
+
+  /* ---------- line items editor ---------- */
+  .items-scroll { overflow-x: auto; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; }
+  .items-table { width: 100%; border-collapse: collapse; min-width: 660px; }
+  .items-table th {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--ink-soft); background: var(--paper);
+    padding: 7px 6px; border-bottom: 1px solid var(--line-strong); text-align: left;
+  }
+  .items-table td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
+  .items-table input {
+    width: 100%; padding: 5px 6px; border: 1px solid transparent; border-radius: 3px;
+    font-size: 12px; font-family: 'Work Sans', sans-serif; background: transparent; color: var(--ink);
+  }
+  .items-table input.num { font-family: 'IBM Plex Mono', monospace; text-align: right; }
+  .items-table input:focus { outline: none; border-color: var(--forest); background: #FAFDF9; }
+  .row-del {
+    border: none; background: transparent; color: var(--stamp); cursor: pointer;
+    font-size: 14px; padding: 3px 6px; border-radius: 3px;
+  }
+  .row-del:hover { background: var(--stamp-tint); }
+
+  .btn-add-row {
+    border: 1px dashed var(--forest); background: transparent; color: var(--forest);
+    padding: 4px 10px; border-radius: 3px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600;
+  }
+  .btn-add-row:hover { background: var(--mint-tint); }
+
+  /* ---------- action bar ---------- */
+  .action-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1.5px solid var(--line-strong);
+  }
+  .action-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink);
+    padding: 9px 15px; border-radius: 4px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; transition: background .15s, border-color .15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--paper); border-color: var(--ink-soft); }
+  .btn.primary { background: var(--forest); color: #F3F1E3; border-color: var(--forest); }
+  .btn.primary:hover:not(:disabled) { background: var(--forest-dark); }
+  .btn.brass { background: var(--brass-tint); color: #6E5216; border-color: var(--brass); }
+  .btn:disabled { opacity: .55; cursor: wait; }
+
+  .toast {
+    margin-top: 12px; padding: 9px 12px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; display: none;
+  }
+  .toast.show { display: block; }
+  .toast.ok { background: var(--mint-tint); color: var(--forest); border: 1px solid #BFCFB9; }
+  .toast.err { background: var(--stamp-tint); color: var(--stamp); border: 1px solid #E5CDC7; }
+
+  .empty-state {
+    text-align: center; padding: 54px 20px; border: 1px dashed var(--line-strong);
+    border-radius: 5px; background: var(--paper); color: var(--ink-soft);
+  }
+  .empty-state h2 { font-family: 'Spectral', serif; color: var(--ink); margin: 8px 0 6px; }
+  .empty-state a {
+    display: inline-block; margin-top: 14px; text-decoration: none;
+    background: var(--forest); color: #F3F1E3; padding: 9px 16px; border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase;
+  }
+
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+    .viewer-stage { position: static; max-height: 460px; min-height: 280px; }
+    .diff-strip, .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .diff-strip, .form-grid, .form-grid.two { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="brand">
+    <div class="brand-mark">C</div>
+    <div>
+      <div class="brand-name">aiCFO</div>
+      <div class="brand-tagline">Intelligent Finance</div>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">⌂ Dashboard</a>
+    <a href="/simulator" class="nav-link">⚡ Simulator</a>
+    <a href="/reports" class="nav-link">📊 Reports</a>
+    <a href="/upi" class="nav-link">⚡ Live UPI</a>
+    <a href="/review" class="nav-link active">
+      ✓ Review
+      <span class="nav-badge {% if not review_count %}zero{% endif %}" id="navReviewBadge">{{ review_count or 0 }}</span>
+    </a>
+    <a href="/receipts" class="nav-link">▣ Vault</a>
+    <a href="/ledger" class="nav-link">▤ Ledger</a>
+    <a href="/logout" class="nav-link" style="color: var(--stamp);">↪ Logout</a>
+  </div>
+</nav>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">aiCFO · Human-in-the-Loop Verification</div>
+      <h1>Review Queue</h1>
+      <p class="sub">Inspect flagged receipts side-by-side against extracted fields and line items before marking them verified.</p>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <button type="button" class="filter-btn" data-status="pending">Needs Review</button>
+      <button type="button" class="filter-btn" data-status="REVIEW_REQUIRED">Mismatch</button>
+      <button type="button" class="filter-btn" data-status="UNKNOWN">Unknown</button>
+      <button type="button" class="filter-btn" data-status="VERIFIED">Verified</button>
+      <button type="button" class="filter-btn" data-status="VALID">Valid</button>
+    </div>
+  </div>
+
+  <div id="queueStrip" class="queue-strip"></div>
+
+  <div id="emptyState" class="empty-state" style="display:none;">
+    <div style="font-size: 32px;">✓</div>
+    <h2>All clear in this view</h2>
+    <p id="emptyMsg">No expenses are waiting for review right now.</p>
+    <a href="/reports">← Back to Reports</a>
+  </div>
+
+  <div id="workspace" class="workspace" style="display:none;">
+    <!-- Left: Original Receipt Viewer -->
+    <section class="pane">
+      <div class="pane-head">
+        <span id="viewerTitle">Original Document</span>
+        <div class="viewer-tools">
+          <button type="button" class="tool-btn" onclick="zoomImage(-0.2)" title="Zoom out">−</button>
+          <button type="button" class="tool-btn" onclick="zoomImage(0.2)" title="Zoom in">+</button>
+          <button type="button" class="tool-btn" onclick="rotateImage()" title="Rotate 90°">↻</button>
+          <button type="button" class="tool-btn" onclick="resetView()" title="Reset view">Reset</button>
+          <a id="openReceiptLink" class="tool-btn" href="#" target="_blank" rel="noopener" style="display:none;">↗ Open</a>
+        </div>
+      </div>
+      <div class="viewer-stage" id="viewerStage"></div>
+    </section>
+
+    <!-- Right: Editable Fields & Line Items -->
+    <section class="pane">
+      <div class="pane-head">
+        <span id="editorTitle">Extracted Data</span>
+        <span id="editorStatusPill" class="status-pill"></span>
+      </div>
+      <div class="editor-body">
+        <!-- Validation Diff Cards -->
+        <div class="diff-strip">
+          <div class="diff-card" id="cardLineDiff">
+            <div class="diff-label">Line Items Diff</div>
+            <div class="diff-val" id="valLineDiff">—</div>
+            <div class="diff-note" id="noteLineDiff">Sum vs Grand / Subtotal</div>
+          </div>
+          <div class="diff-card" id="cardAccDiff">
+            <div class="diff-label">Accounting Diff</div>
+            <div class="diff-val" id="valAccDiff">—</div>
+            <div class="diff-note" id="noteAccDiff">Subtotal ± Disc + Tax + Ship</div>
+          </div>
+          <div class="diff-card" id="cardTaxDiff">
+            <div class="diff-label">Tax Breakdown Diff</div>
+            <div class="diff-val" id="valTaxDiff">—</div>
+            <div class="diff-note" id="noteTaxDiff">Total Tax vs Components</div>
+          </div>
+        </div>
+
+        <form id="reviewForm" onsubmit="event.preventDefault(); saveReview(false);">
+          <div class="form-section-title">Invoice Details</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fVendor">Vendor / Merchant</label>
+              <input id="fVendor" type="text" placeholder="Merchant name">
+            </div>
+            <div class="field">
+              <label for="fInvoiceNo">Invoice Number</label>
+              <input id="fInvoiceNo" type="text" placeholder="Optional">
+            </div>
+            <div class="field">
+              <label for="fCategory">Category</label>
+              <select id="fCategory">
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="fInvoiceDate">Invoice Date</label>
+              <input id="fInvoiceDate" type="date">
+            </div>
+            <div class="field">
+              <label for="fDueDate">Due Date</label>
+              <input id="fDueDate" type="date">
+            </div>
+            <div class="field">
+              <label for="fCurrency">Currency</label>
+              <input id="fCurrency" type="text" maxlength="3" value="INR">
+            </div>
+            <div class="field">
+              <label for="fGstin">Vendor GSTIN</label>
+              <input id="fGstin" type="text" placeholder="Optional">
+            </div>
+            <div class="field">
+              <label for="fPayment">Payment Method</label>
+              <input id="fPayment" type="text" placeholder="UPI / Card / Cash">
+            </div>
+          </div>
+
+          <div class="form-section-title">Financial Totals</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fSubtotal">Subtotal (Taxable)</label>
+              <input id="fSubtotal" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+            </div>
+            <div class="field">
+              <label for="fDiscount">Discount</label>
+              <input id="fDiscount" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+            </div>
+            <div class="field">
+              <label for="fTotalTax">Total Tax</label>
+              <input id="fTotalTax" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+            </div>
+            <div class="field">
+              <label for="fShipping">Shipping & Handling</label>
+              <input id="fShipping" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+            </div>
+            <div class="field">
+              <label for="fOther">Other Charges</label>
+              <input id="fOther" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+            </div>
+            <div class="field">
+              <label for="fGrandTotal">Grand Total</label>
+              <input id="fGrandTotal" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+            </div>
+          </div>
+
+          <details class="tax-details">
+            <summary>Tax Breakdown (CGST / SGST / IGST / VAT / Sales Tax / Cess)</summary>
+            <div class="form-grid">
+              <div class="field">
+                <label for="fCgst">CGST</label>
+                <input id="fCgst" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+              </div>
+              <div class="field">
+                <label for="fSgst">SGST</label>
+                <input id="fSgst" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+              </div>
+              <div class="field">
+                <label for="fIgst">IGST</label>
+                <input id="fIgst" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+              </div>
+              <div class="field">
+                <label for="fVat">VAT</label>
+                <input id="fVat" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+              </div>
+              <div class="field">
+                <label for="fSalesTax">Sales Tax</label>
+                <input id="fSalesTax" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+              </div>
+              <div class="field">
+                <label for="fCess">Tax Cess</label>
+                <input id="fCess" type="number" step="0.01" class="num" oninput="recalcLiveDiffs()">
+              </div>
+            </div>
+          </details>
+
+          <div class="form-section-title">
+            <span>Line Items (<span id="itemsCount">0</span>) · Sum: ₹<span id="itemsSum">0.00</span></span>
+            <button type="button" class="btn-add-row" onclick="addLineItemRow({})">+ Add Row</button>
+          </div>
+          <div class="items-scroll">
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="width: 30%;">Description</th>
+                  <th style="width: 11%;">SKU</th>
+                  <th style="width: 10%;">HSN/SAC</th>
+                  <th style="width: 8%;">Qty</th>
+                  <th style="width: 10%;">Unit Price</th>
+                  <th style="width: 9%;">Disc</th>
+                  <th style="width: 7%;">Tax %</th>
+                  <th style="width: 10%;">Total</th>
+                  <th style="width: 5%;"></th>
+                </tr>
+              </thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+          </div>
+
+          <div id="toast" class="toast"></div>
+
+          <div class="action-bar">
+            <div class="action-group">
+              <button type="button" class="btn" id="btnPrev" onclick="stepItem(-1)">← Prev</button>
+              <button type="button" class="btn" id="btnNext" onclick="stepItem(1)">Skip / Next →</button>
+            </div>
+            <div class="action-group">
+              <button type="submit" class="btn brass" id="btnSave">Save &amp; Re-validate</button>
+              <button type="button" class="btn primary" id="btnVerify" onclick="saveReview(true)">✓ Approve &amp; Verify</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+let queue = {{ queue_items | tojson }};
+let currentStatusFilter = {{ initial_status | tojson }};
+let selectedId = {{ selected_expense_id | tojson }};
+let imgScale = 1;
+let imgRotation = 0;
+
+function parseOptNum(val) {
+  if (val === null || val === undefined || String(val).trim() === '') return null;
+  const n = parseFloat(val);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fmtMoney(v) {
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
+  const num = Number(v);
+  return (num < 0 ? '-₹' : '₹') + Math.abs(num).toFixed(2);
+}
+
+function showToast(msg, ok = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (ok ? 'ok' : 'err');
+  setTimeout(() => { t.classList.remove('show'); }, 4000);
+}
+
+function updateNavBadge(count) {
+  const badge = document.getElementById('navReviewBadge');
+  badge.textContent = String(count);
+  badge.classList.toggle('zero', count <= 0);
+}
+
+function setActiveFilterButton() {
+  document.querySelectorAll('#filterBar .filter-btn').forEach(btn => {
+    const s = btn.dataset.status.toLowerCase();
+    btn.classList.toggle('active', s === (currentStatusFilter || 'pending').toLowerCase());
+  });
+}
+
+async function loadQueue(statusFilter, preferId = '') {
+  currentStatusFilter = statusFilter || 'pending';
+  setActiveFilterButton();
+  const qs = currentStatusFilter === 'pending' ? '' : `?status=${encodeURIComponent(currentStatusFilter)}`;
+  try {
+    const res = await fetch('/api/review' + qs);
+    if (!res.ok) throw new Error('Failed to load review queue');
+    const data = await res.json();
+    queue = data.items || [];
+    updateNavBadge(data.pending_count ?? 0);
+    selectedId = preferId && queue.some(i => i.id === preferId) ? preferId : (queue[0]?.id || '');
+    renderQueue();
+    renderSelected();
+  } catch (err) {
+    showToast(err.message || 'Could not load queue.', false);
+  }
+}
+
+function renderQueue() {
+  const strip = document.getElementById('queueStrip');
+  const empty = document.getElementById('emptyState');
+  const ws = document.getElementById('workspace');
+  strip.innerHTML = '';
+
+  if (!queue.length) {
+    strip.style.display = 'none';
+    ws.style.display = 'none';
+    empty.style.display = 'block';
+    const msg = document.getElementById('emptyMsg');
+    msg.textContent = currentStatusFilter === 'pending'
+      ? 'Every receipt in your ledger has been validated or verified.'
+      : `No expenses currently match status "${currentStatusFilter}".`;
+    return;
+  }
+
+  strip.style.display = 'flex';
+  empty.style.display = 'none';
+  ws.style.display = 'grid';
+
+  queue.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'queue-item' + (item.id === selectedId ? ' selected' : '');
+    btn.addEventListener('click', () => {
+      selectedId = item.id;
+      renderQueue();
+      renderSelected();
+    });
+
+    const top = document.createElement('div');
+    top.className = 'qi-top';
+
+    const vendor = document.createElement('span');
+    vendor.className = 'qi-vendor';
+    vendor.textContent = item.seller_details?.vendor_name || item.merchant_info?.name || 'Unknown Vendor';
+
+    const pill = document.createElement('span');
+    const st = item.validation?.status || 'UNKNOWN';
+    pill.className = `status-pill status-${st}`;
+    pill.textContent = st === 'REVIEW_REQUIRED' ? 'Mismatch' : st;
+
+    top.append(vendor, pill);
+
+    const meta = document.createElement('div');
+    meta.className = 'qi-meta';
+    const dateEl = document.createElement('span');
+    dateEl.textContent = item.document_metadata?.invoice_date || 'No date';
+    const amtEl = document.createElement('span');
+    amtEl.textContent = fmtMoney(item.financial_totals?.grand_total);
+    meta.append(dateEl, amtEl);
+
+    btn.append(top, meta);
+    strip.appendChild(btn);
+  });
+}
+
+function renderViewer(item) {
+  const stage = document.getElementById('viewerStage');
+  const title = document.getElementById('viewerTitle');
+  const openLink = document.getElementById('openReceiptLink');
+  stage.innerHTML = '';
+  resetView(false);
+
+  if (item.receipt_id) {
+    const url = `/receipts/${encodeURIComponent(item.receipt_id)}`;
+    title.textContent = item.receipt_original_filename || 'Original Receipt';
+    openLink.href = url;
+    openLink.style.display = 'inline-block';
+
+    const isPdf =
+      item.receipt_mime_type === 'application/pdf' ||
+      (item.receipt_original_filename || '').toLowerCase().endsWith('.pdf');
+
+    if (isPdf) {
+      const frame = document.createElement('iframe');
+      frame.src = url;
+      frame.title = item.receipt_original_filename || 'PDF invoice';
+      frame.style.width = '100%';
+      frame.style.height = '72vh';
+      frame.style.border = '1px solid var(--line-strong)';
+      frame.style.borderRadius = '3px';
+      frame.style.background = '#fff';
+      stage.appendChild(frame);
+    } else {
+      const img = document.createElement('img');
+      img.id = 'receiptImg';
+      img.src = url;
+      img.alt = item.receipt_original_filename || 'Receipt image';
+      img.onerror = () => {
+        stage.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'no-receipt-box';
+        const ic = document.createElement('div');
+        ic.className = 'icon';
+        ic.textContent = '📄';
+        const p = document.createElement('p');
+        p.textContent = 'Preview unavailable. Use "Open" above to inspect the file.';
+        box.append(ic, p);
+        stage.appendChild(box);
+      };
+      stage.appendChild(img);
+    }
+  } else {
+    title.textContent = 'No Linked Document';
+    openLink.style.display = 'none';
+    const box = document.createElement('div');
+    box.className = 'no-receipt-box';
+    const ic = document.createElement('div');
+    ic.className = 'icon';
+    ic.textContent = '🧾';
+    const p = document.createElement('p');
+    p.textContent = 'This expense has no stored receipt image attached (for example, a manual entry or removed vault file).';
+    box.append(ic, p);
+    stage.appendChild(box);
+  }
+}
+
+function applyImgTransform() {
+  const img = document.getElementById('receiptImg');
+  if (!img) return;
+  img.style.transform = `scale(${imgScale}) rotate(${imgRotation}deg)`;
+}
+function zoomImage(delta) { imgScale = Math.max(0.4, Math.min(3.0, +(imgScale + delta).toFixed(2))); applyImgTransform(); }
+function rotateImage() { imgRotation = (imgRotation + 90) % 360; applyImgTransform(); }
+function resetView(apply = true) { imgScale = 1; imgRotation = 0; if (apply) applyImgTransform(); }
+
+function setSelectValue(sel, value) {
+  if (!value) { sel.value = 'Miscellaneous'; return; }
+  const exists = Array.from(sel.options).some(o => o.value === value);
+  if (!exists) {
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = value;
+    sel.appendChild(opt);
+  }
+  sel.value = value;
+}
+
+function numInputCell(val, cls, step, placeholder = '') {
+  const td = document.createElement('td');
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.step = step;
+  inp.className = 'num ' + cls;
+  inp.value = (val === null || val === undefined) ? '' : val;
+  inp.placeholder = placeholder;
+  inp.addEventListener('input', recalcLiveDiffs);
+  td.appendChild(inp);
+  return td;
+}
+
+function textInputCell(val, cls, placeholder = '') {
+  const td = document.createElement('td');
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = cls;
+  inp.value = val || '';
+  inp.placeholder = placeholder;
+  td.appendChild(inp);
+  return td;
+}
+
+function addLineItemRow(item = {}) {
+  const tbody = document.getElementById('itemsBody');
+  const tr = document.createElement('tr');
+  tr.append(
+    textInputCell(item.description || item.item_description || item.item_name || '', 'li-desc', 'Item description'),
+    textInputCell(item.item_id_or_sku || item.sku || '', 'li-sku', 'SKU'),
+    textInputCell(item.hsn_sac_code || '', 'li-hsn', 'HSN'),
+    numInputCell(item.quantity, 'li-qty', '0.01', '1'),
+    numInputCell(item.unit_price, 'li-unit', '0.01', '0.00'),
+    numInputCell(item.discount_amount, 'li-disc', '0.01', '0.00'),
+    numInputCell(item.tax_percentage, 'li-taxpct', '0.01', '0'),
+    numInputCell(item.total_item_amount, 'li-total', '0.01', '0.00'),
+  );
+  const delTd = document.createElement('td');
+  delTd.style.textAlign = 'center';
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'row-del';
+  delBtn.title = 'Remove row';
+  delBtn.textContent = '×';
+  delBtn.addEventListener('click', () => { tr.remove(); recalcLiveDiffs(); });
+  delTd.appendChild(delBtn);
+  tr.appendChild(delTd);
+  tbody.appendChild(tr);
+  recalcLiveDiffs();
+}
+
+function collectLineItems() {
+  return Array.from(document.querySelectorAll('#itemsBody tr')).map(tr => ({
+    description: tr.querySelector('.li-desc').value.trim(),
+    sku: tr.querySelector('.li-sku').value.trim() || null,
+    hsn_sac_code: tr.querySelector('.li-hsn').value.trim() || null,
+    quantity: parseOptNum(tr.querySelector('.li-qty').value),
+    unit_price: parseOptNum(tr.querySelector('.li-unit').value),
+    discount_amount: parseOptNum(tr.querySelector('.li-disc').value),
+    tax_percentage: parseOptNum(tr.querySelector('.li-taxpct').value),
+    total_item_amount: parseOptNum(tr.querySelector('.li-total').value),
+  }));
+}
+
+function setDiffCard(cardId, valId, noteId, diff, noteText) {
+  const card = document.getElementById(cardId);
+  const valEl = document.getElementById(valId);
+  document.getElementById(noteId).textContent = noteText;
+  card.classList.remove('warn', 'ok');
+  if (diff === null || diff === undefined) {
+    valEl.textContent = '—';
+  } else {
+    valEl.textContent = (diff >= 0 ? '+' : '') + fmtMoney(diff).replace('₹', '₹');
+    if (Math.abs(diff) <= 0.05) card.classList.add('ok');
+    else card.classList.add('warn');
+  }
+}
+
+function recalcLiveDiffs() {
+  const rows = Array.from(document.querySelectorAll('#itemsBody tr'));
+  let lineSum = 0;
+  let validLineCount = 0;
+  rows.forEach(tr => {
+    const t = parseOptNum(tr.querySelector('.li-total').value);
+    if (t !== null) { lineSum += t; validLineCount++; }
+  });
+  lineSum = Math.round(lineSum * 100) / 100;
+  document.getElementById('itemsCount').textContent = String(rows.length);
+  document.getElementById('itemsSum').textContent = lineSum.toFixed(2);
+
+  const subtotal = parseOptNum(document.getElementById('fSubtotal').value);
+  const discount = parseOptNum(document.getElementById('fDiscount').value) || 0;
+  const totalTax = parseOptNum(document.getElementById('fTotalTax').value);
+  const shipping = parseOptNum(document.getElementById('fShipping').value) || 0;
+  const other = parseOptNum(document.getElementById('fOther').value) || 0;
+  const grandTotal = parseOptNum(document.getElementById('fGrandTotal').value);
+
+  const taxParts = ['fCgst', 'fSgst', 'fIgst', 'fVat', 'fSalesTax', 'fCess']
+    .map(id => parseOptNum(document.getElementById(id).value) || 0);
+  const taxBreakdownSum = Math.round(taxParts.reduce((a, b) => a + b, 0) * 100) / 100;
+
+  let lineDiff = null;
+  let lineNote = 'No priced line items yet';
+  if (grandTotal !== null && validLineCount > 0) {
+    const diffGrand = Math.round((grandTotal - lineSum) * 100) / 100;
+    const diffSub = subtotal !== null ? Math.round((subtotal - lineSum) * 100) / 100 : null;
+    if (diffSub !== null && Math.abs(diffSub) < Math.abs(diffGrand)) {
+      lineDiff = diffSub;
+      lineNote = `Subtotal vs Items (₹${lineSum.toFixed(2)})`;
+    } else {
+      lineDiff = diffGrand;
+      lineNote = `Grand Total vs Items (₹${lineSum.toFixed(2)})`;
+    }
+  }
+
+  let accDiff = null;
+  let accNote = 'Set subtotal to check';
+  if (subtotal !== null && grandTotal !== null) {
+    const postDisc = Math.round((subtotal + (totalTax || 0) + shipping + other) * 100) / 100;
+    const preDisc = Math.round((subtotal - discount + (totalTax || 0) + shipping + other) * 100) / 100;
+    const best = Math.abs(grandTotal - preDisc) < Math.abs(grandTotal - postDisc) ? preDisc : postDisc;
+    accDiff = Math.round((grandTotal - best) * 100) / 100;
+    accNote = `Expected ₹${best.toFixed(2)}`;
+  }
+
+  let taxDiff = null;
+  let taxNote = 'No tax component breakdown';
+  if (totalTax !== null && taxParts.some(v => v !== 0)) {
+    taxDiff = Math.round((totalTax - taxBreakdownSum) * 100) / 100;
+    taxNote = `Components sum ₹${taxBreakdownSum.toFixed(2)}`;
+  }
+
+  setDiffCard('cardLineDiff', 'valLineDiff', 'noteLineDiff', lineDiff, lineNote);
+  setDiffCard('cardAccDiff', 'valAccDiff', 'noteAccDiff', accDiff, accNote);
+  setDiffCard('cardTaxDiff', 'valTaxDiff', 'noteTaxDiff', taxDiff, taxNote);
+}
+
+function renderSelected() {
+  const item = queue.find(i => i.id === selectedId);
+  if (!item) return;
+
+  renderViewer(item);
+
+  const st = item.validation?.status || 'UNKNOWN';
+  const pill = document.getElementById('editorStatusPill');
+  pill.className = `status-pill status-${st}`;
+  pill.textContent = st;
+  document.getElementById('editorTitle').textContent = `Expense #${item.id}`;
+
+  const meta = item.document_metadata || {};
+  const seller = item.seller_details || {};
+  const totals = item.financial_totals || {};
+  const tax = item.tax_breakdown || {};
+  const pay = item.payment_details || {};
+
+  document.getElementById('fVendor').value = seller.vendor_name || item.merchant_info?.name || '';
+  document.getElementById('fInvoiceNo').value = meta.invoice_number || '';
+  setSelectValue(document.getElementById('fCategory'), meta.expense_category || item.category || 'Miscellaneous');
+  document.getElementById('fInvoiceDate').value = (meta.invoice_date || '').slice(0, 10);
+  document.getElementById('fDueDate').value = (meta.due_date || '').slice(0, 10);
+  document.getElementById('fCurrency').value = meta.currency_code || 'INR';
+  document.getElementById('fGstin').value = seller.tax_id_gstin || '';
+  document.getElementById('fPayment').value = pay.payment_method || '';
+
+  const setNum = (id, v) => { document.getElementById(id).value = (v === null || v === undefined) ? '' : v; };
+  setNum('fSubtotal', totals.taxable_amount_subtotal);
+  setNum('fDiscount', totals.total_discount_amount);
+  setNum('fTotalTax', totals.total_tax_amount);
+  setNum('fShipping', totals.shipping_and_handling_charges);
+  setNum('fOther', totals.other_charges);
+  setNum('fGrandTotal', totals.grand_total);
+
+  setNum('fCgst', tax.cgst_amount);
+  setNum('fSgst', tax.sgst_amount);
+  setNum('fIgst', tax.igst_amount);
+  setNum('fVat', tax.vat_amount);
+  setNum('fSalesTax', tax.sales_tax_amount);
+  setNum('fCess', tax.tax_cess_amount);
+
+  const tbody = document.getElementById('itemsBody');
+  tbody.innerHTML = '';
+  const lines = item.line_items || [];
+  if (lines.length) lines.forEach(addLineItemRow);
+  else recalcLiveDiffs();
+
+  const idx = queue.findIndex(i => i.id === selectedId);
+  document.getElementById('btnPrev').disabled = idx <= 0;
+  document.getElementById('btnNext').disabled = idx < 0 || idx >= queue.length - 1;
+}
+
+function stepItem(dir) {
+  const idx = queue.findIndex(i => i.id === selectedId);
+  const next = idx + dir;
+  if (next >= 0 && next < queue.length) {
+    selectedId = queue[next].id;
+    renderQueue();
+    renderSelected();
+  }
+}
+
+async function saveReview(markVerified) {
+  if (!selectedId) return;
+  const btnSave = document.getElementById('btnSave');
+  const btnVerify = document.getElementById('btnVerify');
+  btnSave.disabled = true;
+  btnVerify.disabled = true;
+
+  const payload = {
+    vendor_name: document.getElementById('fVendor').value.trim(),
+    invoice_number: document.getElementById('fInvoiceNo').value.trim(),
+    expense_category: document.getElementById('fCategory').value,
+    invoice_date: document.getElementById('fInvoiceDate').value || null,
+    due_date: document.getElementById('fDueDate').value || null,
+    currency_code: document.getElementById('fCurrency').value.trim().toUpperCase() || 'INR',
+    vendor_gstin: document.getElementById('fGstin').value.trim() || null,
+    payment_method: document.getElementById('fPayment').value.trim() || null,
+    subtotal: parseOptNum(document.getElementById('fSubtotal').value),
+    discount_amount: parseOptNum(document.getElementById('fDiscount').value),
+    total_tax_amount: parseOptNum(document.getElementById('fTotalTax').value),
+    shipping_charges: parseOptNum(document.getElementById('fShipping').value),
+    other_charges: parseOptNum(document.getElementById('fOther').value),
+    grand_total: parseOptNum(document.getElementById('fGrandTotal').value),
+    cgst_amount: parseOptNum(document.getElementById('fCgst').value),
+    sgst_amount: parseOptNum(document.getElementById('fSgst').value),
+    igst_amount: parseOptNum(document.getElementById('fIgst').value),
+    vat_amount: parseOptNum(document.getElementById('fVat').value),
+    sales_tax_amount: parseOptNum(document.getElementById('fSalesTax').value),
+    tax_cess_amount: parseOptNum(document.getElementById('fCess').value),
+    line_items: collectLineItems(),
+    mark_verified: markVerified,
+  };
+
+  try {
+    const res = await fetch(`/api/expenses/${encodeURIComponent(selectedId)}/review`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to save review.');
+
+    updateNavBadge(data.pending_count ?? 0);
+    const prevIdx = queue.findIndex(i => i.id === selectedId);
+    const nextPreferId = queue[prevIdx + 1]?.id || queue[prevIdx - 1]?.id || '';
+
+    if (markVerified && currentStatusFilter === 'pending') {
+      queue = queue.filter(i => i.id !== selectedId);
+      selectedId = nextPreferId && queue.some(i => i.id === nextPreferId) ? nextPreferId : (queue[0]?.id || '');
+      showToast('✓ Expense approved & verified.');
+    } else if (currentStatusFilter === 'pending' && data.expense.validation?.status === 'VALID') {
+      queue = queue.filter(i => i.id !== selectedId);
+      selectedId = nextPreferId && queue.some(i => i.id === nextPreferId) ? nextPreferId : (queue[0]?.id || '');
+      showToast('✓ Validation balanced — moved out of review queue.');
+    } else {
+      queue[prevIdx] = data.expense;
+      showToast(data.message || 'Saved and re-validated.');
+    }
+    renderQueue();
+    renderSelected();
+  } catch (err) {
+    showToast(err.message || 'Save failed.', false);
+  } finally {
+    btnSave.disabled = false;
+    btnVerify.disabled = false;
+  }
+}
+
+document.querySelectorAll('#filterBar .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => loadQueue(btn.dataset.status));
+});
+
+// Initial render
+setActiveFilterButton();
+if (!selectedId && queue.length) selectedId = queue[0].id;
+renderQueue();
+renderSelected();
+</script>
+</body>
+</html>

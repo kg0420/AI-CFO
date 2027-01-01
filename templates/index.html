@@ -604,6 +604,10 @@
     .hud-badge.ocr { background: var(--brass-tint); color: var(--brass); }
     .hud-badge.llm { background: #E4ECE0; color: var(--forest); }
     .hud-badge.done { background: #D6E7D2; color: #1E4E2B; }
+    .hud-badge.skip { background: #E7E5D8; color: var(--ink-soft); }
+    .hud-badge.fail { background: #F4DDD8; color: var(--stamp); }
+    .hud-receipt-card.skip { border-color: var(--line); background: #F5F4EC; }
+    .hud-receipt-card.fail { border-color: var(--stamp); background: #FCF3F1; }
 
     .hud-terminal-log {
       background: #182218;
@@ -712,6 +716,12 @@
       <a href="/reports" class="nav-link">
         <span class="nav-icon">📊</span> Reports
       </a>
+      <a href="/upi" class="nav-link">
+        <span class="nav-icon">⚡</span> Live UPI
+      </a>
+      <a href="/review" class="nav-link">
+        <span class="nav-icon">✓</span> Review{% if review_count %} <span style="background:var(--stamp);color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-left:4px;">{{ review_count }}</span>{% endif %}
+      </a>
       <a href="/receipts" class="nav-link">
         <span class="nav-icon">▣</span> Receipt Vault
       </a>
@@ -775,7 +785,7 @@
             <button type="submit" class="submit">Analyze &amp; Generate Report</button>
             <div class="footnote">
               <span>🔒 Secure upload</span>
-              <span>AI-powered OCR</span>
+              <span>Gemini Vision</span>
             </div>
           </form>
 
@@ -997,7 +1007,9 @@ function switchTab(tab) {
     e.stopPropagation();
     dropzone.classList.remove('drag');
 
-    const dropped = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+    const dropped = Array.from(e.dataTransfer.files).filter(
+      f => f.type.startsWith('image/') || f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    );
     files = files.concat(dropped);
 
     const unique = new Map();
@@ -1137,7 +1149,7 @@ function switchTab(tab) {
               hudStepLabel.textContent = data.message || 'Scanning text with PaddleOCR...';
               appendLog(`PaddleOCR: ${data.message || 'Scanning text lines...'}`);
             } else if (data.step === 'ocr_item') {
-              const card = getCardElement(data.file);
+              const card = getCardElement(data.filename);
               if (card) {
                 card.classList.add('active');
                 card.querySelector('.hud-card-detail').textContent = `Lines scanned: ${data.lines_found}`;
@@ -1150,7 +1162,7 @@ function switchTab(tab) {
               hudStepLabel.textContent = data.message || 'Extracting structured ledger data with AI...';
               appendLog(`AI Multi-LLM: ${data.message || 'Structured data resolution...'}`);
             } else if (data.step === 'llm_item') {
-              const card = getCardElement(data.file);
+              const card = getCardElement(data.filename);
               if (card) {
                 card.classList.remove('active');
                 card.classList.add('done');
@@ -1158,9 +1170,31 @@ function switchTab(tab) {
                 card.querySelector('.hud-card-detail').textContent = `${data.merchant || 'Vendor'} · ${amt} · ${data.category || 'General'}`;
                 const badge = card.querySelector('.hud-badge');
                 badge.className = 'hud-badge done';
-                badge.textContent = '✓ Verified';
+                badge.textContent = data.status === 'REVIEW_REQUIRED' ? '⚠ Review' : '✓ Verified';
               }
               appendLog(`[AI] ${data.merchant || 'Vendor'}: ₹${data.amount || '0.00'} (${data.category || 'General'})`);
+            } else if (data.step === 'llm_skip') {
+              const card = getCardElement(data.filename);
+              if (card) {
+                card.classList.remove('active');
+                card.classList.add('skip');
+                card.querySelector('.hud-card-detail').textContent = data.message || 'Duplicate skipped';
+                const badge = card.querySelector('.hud-badge');
+                badge.className = 'hud-badge skip';
+                badge.textContent = 'Skipped';
+              }
+              appendLog(`[SKIP] ${data.filename}: already in ledger (saved API call)`);
+            } else if (data.step === 'llm_error') {
+              const card = getCardElement(data.filename);
+              if (card) {
+                card.classList.remove('active');
+                card.classList.add('fail');
+                card.querySelector('.hud-card-detail').textContent = data.message || 'Extraction failed';
+                const badge = card.querySelector('.hud-badge');
+                badge.className = 'hud-badge fail';
+                badge.textContent = 'Failed';
+              }
+              appendLog(`[FAIL] ${data.filename}: ${data.message || 'Extraction failed'}`);
             } else if (data.step === 'complete') {
               hudStepLabel.textContent = 'Ledger reconciliation complete!';
               appendLog(`Completed batch analysis. ${data.count || ''} expense(s) saved to ledger.`);

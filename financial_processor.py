@@ -222,6 +222,7 @@ def _execute_gemini_json_call(system_prompt, user_prompt, schema_name):
                     f"USER INPUT:\n{user_prompt}"
                 ),
                 config=types.GenerateContentConfig(
+                    temperature=0,
                     response_mime_type="application/json",
                     response_schema=_gemini_compatible_schema(FINANCIAL_JSON_SCHEMA),
                 ),
@@ -350,11 +351,23 @@ def validate_financial_data(data):
     valid_lines = [normalize_number(i.get("total_item_amount")) for i in items if normalize_number(i.get("total_item_amount")) is not None]
     line_items_total = round(sum(valid_lines), 2)
 
-    tax_keys = ["cgst_amount", "sgst_amount", "igst_amount", "vat_amount", "sales_tax_amount", "tax_cess_amount"]
+    tax_keys = ["cgst_amount", "sgst_amount", "igst_amount", "vat_amount", "sales_tax_amount", "tax_cess_amount", "electricity_duty_amount"]
     tax_values = [normalize_number(taxes.get(k)) or 0.0 for k in tax_keys]
     tax_breakdown_total = round(sum(tax_values), 2)
-
-    accounting_total = round(subtotal + (total_tax or 0.0) + shipping + other, 2) if subtotal is not None else None
+    discount = normalize_number(totals.get("total_discount_amount")) or 0.0
+    if subtotal is not None:
+        acc_post_discount = round(subtotal + (total_tax or 0.0) + shipping + other, 2)
+        acc_pre_discount = round(subtotal - discount + (total_tax or 0.0) + shipping + other, 2)
+        if grand_total is not None:
+            accounting_total = (
+                acc_pre_discount
+                if abs(grand_total - acc_pre_discount) < abs(grand_total - acc_post_discount)
+                else acc_post_discount
+            )
+        else:
+            accounting_total = acc_post_discount
+    else:
+        accounting_total = None
     line_diff = round(grand_total - line_items_total, 2) if grand_total is not None else None
     acc_diff = round(grand_total - accounting_total, 2) if grand_total is not None and accounting_total is not None else None
     tax_diff = round(total_tax - tax_breakdown_total, 2) if total_tax is not None else None
@@ -503,6 +516,7 @@ def parse_image_with_gemini_vision(
                     image,
                 ],
                 config=types.GenerateContentConfig(
+                    temperature=0,
                     response_mime_type="application/json",
                     response_schema=_gemini_compatible_schema(FINANCIAL_JSON_SCHEMA),
                 ),
@@ -537,6 +551,82 @@ def parse_image_with_gemini_vision(
                 _sleep_for_retry(exc, attempt)
 
     print(f"❌ Gemini Vision failed for {filename}: {last_error}")
+    return None
+
+
+def parse_pdf_with_gemini(
+    filename,
+    pdf_path,
+    system_prompt=DEFAULT_SYSTEM_PROMPT,
+):
+    """Direct multimodal extraction for single- or multi-page PDF invoices via Gemini."""
+    if gemini_client is None:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+
+    print(f"📄 [{filename}] Sending PDF directly to Gemini Vision...")
+    start = time.perf_counter()
+
+    with open(pdf_path, "rb") as f:
+        pdf_bytes = f.read()
+
+    if not pdf_bytes.startswith(b"%PDF-"):
+        print(f"❌ Invalid PDF header for {filename}")
+        return None
+
+    pdf_part = types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf")
+    user_instruction = (
+        "Extract the complete financial document from this PDF (it may span multiple pages).\n"
+        "Return one consolidated JSON object matching the schema. Do not double-count repeated headers, footers, or subtotals across pages.\n"
+        "IMPORTANT: 'line_items' MUST be a JSON array directly."
+    )
+
+    last_error = None
+    for attempt in range(1, GEMINI_MAX_RETRIES + 1):
+        try:
+            print(f"✨ Gemini PDF attempt {attempt}/{GEMINI_MAX_RETRIES}")
+            response = gemini_client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=[
+                    f"SYSTEM INSTRUCTIONS:\n{system_prompt}",
+                    user_instruction,
+                    pdf_part,
+                ],
+                config=types.GenerateContentConfig(
+                    temperature=0,
+                    response_mime_type="application/json",
+                    response_schema=_gemini_compatible_schema(FINANCIAL_JSON_SCHEMA),
+                ),
+            )
+
+            raw = response.text if response else None
+            if not raw or not raw.strip():
+                raise RuntimeError("Gemini PDF returned empty response.")
+
+            parsed = json.loads(raw.strip())
+            if not isinstance(parsed.get("line_items"), list):
+                raise ValueError(
+                    "Expected list for line_items, "
+                    f"got {type(parsed.get('line_items')).__name__}"
+                )
+
+            parsed["source_file"] = filename
+            parsed["raw_ocr_text_reference"] = "Extracted directly via Gemini Multimodal PDF"
+            parsed = validate_financial_data(remove_duplicate_line_items(parsed))
+
+            print(
+                f"✅ [{filename}] Gemini PDF completed in "
+                f"{time.perf_counter() - start:.2f}s | "
+                f"Status: {parsed['validation']['status']}"
+            )
+            return parsed
+
+        except Exception as exc:
+            last_error = exc
+            print(f"❌ Gemini PDF attempt {attempt} failed: {type(exc).__name__}: {exc}")
+            if attempt < GEMINI_MAX_RETRIES:
+                _sleep_for_retry(exc, attempt)
+
+    print(f"❌ Gemini PDF failed for {filename}: {last_error}")
     return None
 
 

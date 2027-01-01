@@ -14,6 +14,7 @@ from financial_processor import (
     calculate_file_hash,
     load_and_optimize_image,
     parse_image_with_gemini_vision,
+    parse_pdf_with_gemini,
     save_batch_results,
 )
 
@@ -92,7 +93,7 @@ def process_invoices(image_paths, system_prompt=DEFAULT_SYSTEM_PROMPT, progress_
         })
 
     # ========================================================
-    # STEP 1 — IMAGE PREPARATION
+    # STEP 1 — IMAGE & PDF PREPARATION
     # ========================================================
     image_start = time.perf_counter()
     valid_items = []
@@ -102,20 +103,30 @@ def process_invoices(image_paths, system_prompt=DEFAULT_SYSTEM_PROMPT, progress_
             print(f"⚠️ File not found: {path}")
             continue
 
-        image = load_and_optimize_image(path)
-        if image is None:
-            continue
-
         filename = os.path.basename(path)
         file_hash = calculate_file_hash(path)
-        valid_items.append((path, filename, image, file_hash))
+        is_pdf = Path(path).suffix.lower() == ".pdf"
+
+        if is_pdf:
+            valid_items.append((path, filename, None, file_hash, True))
+        else:
+            image = load_and_optimize_image(path)
+            if image is None:
+                if progress_callback:
+                    progress_callback({
+                        "step": "llm_error",
+                        "filename": filename,
+                        "message": f"Could not read image: {filename}",
+                    })
+                continue
+            valid_items.append((path, filename, image, file_hash, False))
 
     image_time = time.perf_counter() - image_start
-    print(f"⚡ Image preparation: {image_time:.2f}s")
+    print(f"⚡ Document preparation: {image_time:.2f}s")
 
     if not valid_items:
-        print("❌ No valid images.")
-        save_request_status(request_dir, "FAILED", "No valid images found.")
+        print("❌ No valid documents.")
+        save_request_status(request_dir, "FAILED", "No valid documents found.")
         return []
 
     # ========================================================
@@ -133,28 +144,47 @@ def process_invoices(image_paths, system_prompt=DEFAULT_SYSTEM_PROMPT, progress_
         })
 
     final_results = []
+    completed_count = 0
     max_workers = min(MAX_GROQ_WORKERS, len(valid_items))
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_map = {}
 
-        for _, filename, image, file_hash in valid_items:
-            future = executor.submit(
-                parse_image_with_gemini_vision,
-                filename,
-                image,
-                system_prompt,
-            )
+        for path, filename, image, file_hash, is_pdf in valid_items:
+            if is_pdf:
+                future = executor.submit(
+                    parse_pdf_with_gemini,
+                    filename,
+                    path,
+                    system_prompt,
+                )
+            else:
+                future = executor.submit(
+                    parse_image_with_gemini_vision,
+                    filename,
+                    image,
+                    system_prompt,
+                )
             future_map[future] = (filename, file_hash)
 
         for future in as_completed(future_map):
             filename, file_hash = future_map[future]
+            completed_count += 1
 
             try:
                 result = future.result()
 
                 if result is None:
                     print(f"⚠️ Gemini Vision failed for {filename}")
+                    if progress_callback:
+                        progress_callback({
+                            "step": "llm_error",
+                            "filename": filename,
+                            "index": completed_count,
+                            "total": len(valid_items),
+                            "message": f"Extraction failed for {filename}. Retry from Receipt Vault.",
+                            "percent": 35 + int((completed_count / len(valid_items)) * 55),
+                        })
                     continue
 
                 result["document_hash"] = file_hash
@@ -184,14 +214,23 @@ def process_invoices(image_paths, system_prompt=DEFAULT_SYSTEM_PROMPT, progress_
                         "amount": grand_total,
                         "category": category,
                         "status": result.get("validation", {}).get("status", "VALID"),
-                        "index": len(final_results),
+                        "index": completed_count,
                         "total": len(valid_items),
                         "message": f"Extracted: {merchant_name} · ₹{grand_total:,.2f}",
-                        "percent": 35 + int((len(final_results) / len(valid_items)) * 55),
+                        "percent": 35 + int((completed_count / len(valid_items)) * 55),
                     })
 
             except Exception as exc:
                 print(f"❌ Worker error {filename}: {type(exc).__name__}: {exc}")
+                if progress_callback:
+                    progress_callback({
+                        "step": "llm_error",
+                        "filename": filename,
+                        "index": completed_count,
+                        "total": len(valid_items),
+                        "message": f"Error processing {filename}: {type(exc).__name__}",
+                        "percent": 35 + int((completed_count / len(valid_items)) * 55),
+                    })
 
     vision_time = time.perf_counter() - vision_start
     print(f"⚡ Gemini Vision processing: {vision_time:.2f}s")
@@ -199,11 +238,11 @@ def process_invoices(image_paths, system_prompt=DEFAULT_SYSTEM_PROMPT, progress_
     # ========================================================
     # STEP 3 — SAVE PERMANENT DATABASE
     # ========================================================
-    save_start = time.perf_counter()
-    if final_results:
-        save_batch_results(final_results)
-    save_time = time.perf_counter() - save_start
-    print(f"💾 Database save: {save_time:.2f}s")
+    # save_start = time.perf_counter()
+    # if final_results:
+    #     save_batch_results(final_results)
+    # save_time = time.perf_counter() - save_start
+    # print(f"💾 Database save: {save_time:.2f}s")
 
     # ========================================================
     # STEP 4 — SUMMARY
@@ -224,7 +263,6 @@ def process_invoices(image_paths, system_prompt=DEFAULT_SYSTEM_PROMPT, progress_
     print(f"Needs review    : {review_count}")
     print(f"Unknown status  : {unknown_count}")
     print(f"Vision time     : {vision_time:.2f}s")
-    print(f"Save time       : {save_time:.2f}s")
     print(f"TOTAL TIME      : {total_time:.2f}s")
     print(f"Temporary data  : {request_dir}")
     print("=" * 70)

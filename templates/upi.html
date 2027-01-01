@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aiCFO — Live UPI Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  :root {
+    --paper: #EFEDDF;
+    --paper-card: #FBFAF2;
+    --line: #D8DECB;
+    --line-strong: #C3CBB4;
+    --ink: #20301F;
+    --ink-soft: #57644F;
+    --ink-faint: #8B9682;
+    --stamp: #A5382B;
+    --stamp-tint: #F4E7E3;
+    --brass: #A9822F;
+    --brass-tint: #F2ECD9;
+    --forest: #20402F;
+    --forest-dark: #152B20;
+    --mint: #3D6B48;
+    --mint-tint: #E5F0E6;
+    --shadow: rgba(32, 48, 31, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 30px, #E4E2D2 30px 31px);
+    font-family: 'Work Sans', sans-serif; padding: 14px 16px 64px;
+  }
+  .navbar {
+    position: sticky; top: 12px; z-index: 100;
+    width: min(1320px, calc(100% - 12px)); margin: 0 auto 22px; min-height: 62px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 14px;
+    background: rgba(251, 250, 242, 0.96); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 12px 32px -20px var(--shadow); backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+  .brand-mark {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    background: var(--forest); color: #F3F1E3; border-radius: 4px; font-family: 'Spectral', serif; font-size: 20px; font-weight: 700;
+  }
+  .brand-name { font-family: 'Spectral', serif; font-size: 20px; font-weight: 700; line-height: 1; }
+  .brand-tagline { margin-top: 3px; font-family: 'IBM Plex Mono', monospace; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-link {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 11px; border-radius: 4px; color: var(--ink-soft); text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .nav-link:hover { color: var(--ink); background: var(--paper); }
+  .nav-link.active { color: var(--stamp); background: #F3EFE3; }
+  .nav-badge { background: var(--stamp); color: #fff; padding: 1px 6px; border-radius: 999px; font-size: 9.5px; }
+
+  .shell {
+    width: min(1320px, calc(100% - 12px)); margin: 0 auto;
+    background: var(--paper-card); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 18px 44px -18px var(--shadow); padding: clamp(20px, 3vw, 34px);
+  }
+  .head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    border-bottom: 1.5px solid var(--line-strong); padding-bottom: 18px; margin-bottom: 20px;
+  }
+  .eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); margin-bottom: 5px;
+  }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px;
+    font-size: 9.5px; letter-spacing: .06em; font-weight: 600;
+    background: var(--mint-tint); color: var(--mint); border: 1px solid #B7D4BC;
+  }
+  .live-pill.offline { background: var(--brass-tint); color: #7C5C18; border-color: #DFCEA1; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); animation: pulse 1.8s infinite; }
+  .live-pill.offline .live-dot { background: var(--brass); animation: none; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.85); } }
+  h1 { font-family: 'Spectral', serif; font-size: clamp(24px, 3.2vw, 34px); margin: 0; }
+  .sub { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-soft); max-width: 720px; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink);
+    padding: 9px 13px; border-radius: 4px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .04em; transition: background .15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--paper); }
+  .btn.primary { background: var(--forest); color: #F3F1E3; border-color: var(--forest); }
+  .btn.primary:hover:not(:disabled) { background: var(--forest-dark); }
+  .btn.brass { background: var(--brass-tint); border-color: #D7C28D; color: #6E5014; }
+  .btn.small { padding: 5px 9px; font-size: 9.5px; }
+  .btn.danger { color: var(--stamp); border-color: #E2BEB5; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+
+  /* Filter panel */
+  .filters-card {
+    background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px;
+    padding: 14px 16px; margin-bottom: 20px;
+  }
+  .preset-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .preset-label { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); margin-right: 4px; }
+  .preset-btn {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+    padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600;
+  }
+  .preset-btn.active { background: var(--forest); color: #F3F1E3; border-color: var(--forest); }
+  .filter-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; align-items: end;
+  }
+  .field label {
+    display: block; font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+    text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 4px;
+    background: #fff; font-size: 12.5px; color: var(--ink); font-family: 'Work Sans', sans-serif;
+  }
+  .field textarea { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; resize: vertical; }
+  .filter-actions { display: flex; gap: 6px; align-items: center; }
+
+  /* KPIs */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi-card { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+  .kpi-label { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); }
+  .kpi-val { font-family: 'Spectral', serif; font-size: 26px; font-weight: 700; margin-top: 3px; line-height: 1.1; }
+  .kpi-sub { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-soft); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Charts */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+  .chart-card {
+    background: #fff; border: 1px solid var(--line-strong); border-radius: 6px; padding: 14px 16px;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .chart-title { font-family: 'Spectral', serif; font-size: 17px; font-weight: 600; margin: 0; }
+  .chart-sub { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .06em; }
+  .chart-box { width: 100%; height: 290px; }
+  .chart-box.tall { height: 270px; }
+  .seg-toggle { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+  .seg-btn {
+    border: none; background: #fff; color: var(--ink-soft); padding: 4px 10px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 600; text-transform: uppercase;
+  }
+  .seg-btn.active { background: var(--forest); color: #F3F1E3; }
+
+  /* Ledger Table */
+  .section-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .section-head h2 { font-family: 'Spectral', serif; font-size: 20px; margin: 0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  th {
+    text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--ink-soft); background: var(--paper); padding: 10px 12px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.flash-new { animation: flashRow 2.6s ease-out; }
+  @keyframes flashRow { 0% { background: #D7F0DA; } 100% { background: transparent; } }
+  .num { text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap; }
+  .amt-recv { color: var(--mint); }
+  .amt-paid { color: var(--stamp); }
+  .mono-sub { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--ink-faint); margin-top: 2px; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 3px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 600; }
+  .pill.recv { background: var(--mint-tint); color: var(--mint); }
+  .pill.paid { background: var(--stamp-tint); color: var(--stamp); }
+  .pill.pending { background: var(--brass-tint); color: #7C5C18; }
+  .pill.failed { background: #EAEAEA; color: #555; }
+  .cat-sel {
+    padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 3px;
+    font-size: 11.5px; background: var(--paper-card); color: var(--ink); max-width: 155px;
+  }
+  .empty { text-align: center; padding: 44px 20px; color: var(--ink-soft); font-size: 13.5px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 999; max-width: 380px;
+    padding: 12px 16px; border-radius: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22); display: none;
+    background: var(--forest); color: #F3F1E3; border: 1px solid var(--forest-dark);
+  }
+  .toast.show { display: block; animation: slideIn .25s ease-out; }
+  .toast.err { background: var(--stamp); border-color: #7E261C; }
+  @keyframes slideIn { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(21, 43, 32, 0.45); z-index: 500;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(640px, 100%); max-height: 90vh; overflow-y: auto;
+    background: var(--paper-card); border: 1px solid var(--line-strong); border-radius: 8px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.28); padding: 22px 24px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .modal-head h3 { font-family: 'Spectral', serif; font-size: 21px; margin: 0; }
+  .close-btn { border: none; background: transparent; font-size: 22px; cursor: pointer; color: var(--ink-soft); line-height: 1; }
+  .code-box {
+    background: #1C2B21; color: #E9EFE6; padding: 10px 12px; border-radius: 5px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; word-break: break-all; margin: 6px 0;
+  }
+  .key-reveal {
+    background: var(--mint-tint); border: 1px solid #9EC4A3; border-radius: 5px; padding: 12px; margin: 10px 0; display: none;
+  }
+  .key-reveal.show { display: block; }
+  .key-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; margin-bottom: 6px;
+  }
+  .sample-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .status-inline { margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 8px 10px; border-radius: 4px; display: none; }
+  .status-inline.show { display: block; }
+  .status-inline.ok { background: var(--mint-tint); color: var(--mint); border: 1px solid #B7D4BC; }
+  .status-inline.err { background: var(--stamp-tint); color: var(--stamp); border: 1px solid #E2BEB5; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+  @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } .form-row-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="brand">
+    <div class="brand-mark">C</div>
+    <div>
+      <div class="brand-name">aiCFO</div>
+      <div class="brand-tagline">Intelligent Finance</div>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">⌂ Dashboard</a>
+    <a href="/upi" class="nav-link active">⚡ Live UPI</a>
+    <a href="/simulator" class="nav-link">◷ Simulator</a>
+    <a href="/reports" class="nav-link">📊 Reports</a>
+    <a href="/review" class="nav-link">✓ Review{% if review_count %} <span class="nav-badge">{{ review_count }}</span>{% endif %}</a>
+    <a href="/receipts" class="nav-link">▣ Vault</a>
+    <a href="/ledger" class="nav-link">▤ Ledger</a>
+    <a href="/logout" class="nav-link" style="color: var(--stamp);">↪ Logout</a>
+  </div>
+</nav>
+
+<main class="shell">
+  <div class="head">
+    <div>
+      <div class="eyebrow">
+        <span>aiCFO · Android Companion Live Feed</span>
+        <span class="live-pill offline" id="liveBadge"><span class="live-dot"></span><span id="liveText">Connecting...</span></span>
+      </div>
+      <h1>Live UPI Tracker</h1>
+      <p class="sub">Automatically tracks UPI payments received and sent to vendors in real time from your custom Kotlin Android companion app (SMS + GPay / PhonePe / Paytm notifications). Opens to your <b>past 1 month</b> ledger and charts by default.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn brass" onclick="openModal('setupModal')">⚙ Android App &amp; Keys</button>
+      <button type="button" class="btn" onclick="openModal('testModal')">🧪 Test SMS Parser</button>
+      <button type="button" class="btn primary" onclick="openModal('manualModal')">+ Log Payment</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <section class="filters-card">
+    <div class="preset-row">
+      <span class="preset-label">Period:</span>
+      <button type="button" class="preset-btn" data-preset="7d">Past 7 Days</button>
+      <button type="button" class="preset-btn active" data-preset="30d">Past 1 Month</button>
+      <button type="button" class="preset-btn" data-preset="90d">Past 3 Months</button>
+      <button type="button" class="preset-btn" data-preset="all">Past 1 Year</button>
+    </div>
+    <form class="filter-grid" id="filterForm" onsubmit="event.preventDefault(); applyFilters();">
+      <div class="field">
+        <label for="fFrom">From Date</label>
+        <input type="date" id="fFrom">
+      </div>
+      <div class="field">
+        <label for="fTo">To Date</label>
+        <input type="date" id="fTo">
+      </div>
+      <div class="field">
+        <label for="fDir">Direction</label>
+        <select id="fDir">
+          <option value="ALL">All Payments</option>
+          <option value="RECEIVED">Received Only</option>
+          <option value="PAID">Paid to Vendor Only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fCat">Category</label>
+        <select id="fCat">
+          <option value="ALL">All Categories</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fStatus">Status</label>
+        <select id="fStatus">
+          <option value="ALL">All Status</option>
+          <option value="SUCCESS">Success</option>
+          <option value="PENDING">Pending</option>
+          <option value="FAILED">Failed</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fSearch">Vendor / VPA / UTR</label>
+        <input type="search" id="fSearch" placeholder="e.g. Zomato, @okaxis">
+      </div>
+      <div class="field">
+        <label for="fMin">Min ₹</label>
+        <input type="number" id="fMin" min="0" step="1" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="fMax">Max ₹</label>
+        <input type="number" id="fMax" min="0" step="1" placeholder="Any">
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn primary" style="flex:1;">Apply</button>
+        <button type="button" class="btn" onclick="resetFilters()">Reset</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- KPI Cards -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Payments Received</div>
+      <div class="kpi-val" style="color:var(--mint);" id="kpiRecv">₹0.00</div>
+      <div class="kpi-sub" id="kpiRecvSub">0 credit(s)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Paid to Vendors</div>
+      <div class="kpi-val" style="color:var(--stamp);" id="kpiPaid">₹0.00</div>
+      <div class="kpi-sub" id="kpiPaidSub">0 debit(s)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Net Cash Flow</div>
+      <div class="kpi-val" id="kpiNet">₹0.00</div>
+      <div class="kpi-sub" id="kpiRangeSub">Past 1 month</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Top Vendor Share</div>
+      <div class="kpi-val" style="color:var(--brass);" id="kpiTopShare">0%</div>
+      <div class="kpi-sub" id="kpiTopName">—</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Transactions</div>
+      <div class="kpi-val" id="kpiCount">0</div>
+      <div class="kpi-sub">Deduplicated live ledger</div>
+    </div>
+  </section>
+
+  <!-- Plotly Charts -->
+  <section class="charts-grid">
+    <div class="chart-card full">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Payments Received vs. Paid Over Time</h3>
+          <div class="chart-sub" id="trendSub">Daily cash flow</div>
+        </div>
+      </div>
+      <div id="chartTrend" class="chart-box tall"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title" id="shareTitle">Vendor Payment Share</h3>
+          <div class="chart-sub" id="shareSub">% of total paid to each vendor</div>
+        </div>
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn active" id="segVendors" onclick="switchShare('vendors')">Paid Share</button>
+          <button type="button" class="seg-btn" id="segPayers" onclick="switchShare('payers')">Received Share</button>
+        </div>
+      </div>
+      <div id="chartShare" class="chart-box"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Category Spend Breakdown</h3>
+          <div class="chart-sub">Total paid per category</div>
+        </div>
+      </div>
+      <div id="chartCategory" class="chart-box"></div>
+    </div>
+  </section>
+
+  <!-- Live Ledger Table -->
+  <section>
+    <div class="section-head">
+      <h2>Live Transaction Ledger</h2>
+      <div class="chart-sub" id="ledgerMeta">0 transaction(s) in selected window</div>
+    </div>
+    <div class="table-wrap" id="ledgerWrap"></div>
+  </section>
+</main>
+
+<!-- Modal 1: Android Companion App & API Key Setup -->
+<div class="modal-backdrop" id="setupModal" onclick="if(event.target===this) closeModal('setupModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Android Companion App &amp; Webhook Keys</h3>
+      <button type="button" class="close-btn" onclick="closeModal('setupModal')">&times;</button>
+    </div>
+    <p style="font-size:13px; color:var(--ink-soft); margin-top:0;">
+      Your custom Kotlin app in <code>android_companion/</code> posts bank SMS and GPay / PhonePe / Paytm notifications directly to this webhook—no third-party automation apps required.
+    </p>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Webhook Endpoint URL (paste into companion app)</label>
+      <div class="code-box" id="webhookUrlBox"></div>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px; align-items:end;">
+      <div class="field" style="flex:1;">
+        <label for="newKeyLabel">Device Label</label>
+        <input type="text" id="newKeyLabel" value="My Android Phone" placeholder="e.g. Krish Pixel">
+      </div>
+      <button type="button" class="btn primary" onclick="generateApiKey()">Generate Key</button>
+    </div>
+    <div class="key-reveal" id="keyReveal">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--mint); font-weight:600;">
+        COPY NOW — THIS SECRET KEY IS SHOWN ONLY ONCE
+      </div>
+      <div class="code-box" id="newRawKey"></div>
+      <button type="button" class="btn small" onclick="copyRawKey()">Copy API Key</button>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="preset-label" style="margin-bottom:6px;">Active / Past Keys</div>
+      <div id="keysList"></div>
+    </div>
+    <div style="font-size:12px; color:var(--ink-soft); background:var(--paper); padding:10px 12px; border-radius:4px; margin-top:10px; border:1px solid var(--line);">
+      <b>Local testing tip:</b> Expose port 8000 with HTTPS using <code>cloudflared tunnel --url http://localhost:8000</code> (or <code>ngrok http 8000</code>), then paste <code>https://&lt;tunnel&gt;/api/upi/ingest</code> into the Android app.
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Test SMS / Notification Parser -->
+<div class="modal-backdrop" id="testModal" onclick="if(event.target===this) closeModal('testModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Test SMS / UPI Notification Parser</h3>
+      <button type="button" class="close-btn" onclick="closeModal('testModal')">&times;</button>
+    </div>
+    <p style="font-size:13px; color:var(--ink-soft); margin-top:0;">
+      Simulate a real message arriving from your Android companion app. Watch the parser extract details, filter OTPs, deduplicate, and update charts live via SSE.
+    </p>
+    <div class="sample-pills">
+      <button type="button" class="preset-btn" onclick="fillSample('hdfc')">HDFC Debit</button>
+      <button type="button" class="preset-btn" onclick="fillSample('sbi')">SBI Credit</button>
+      <button type="button" class="preset-btn" onclick="fillSample('gpay')">GPay Notification</button>
+      <button type="button" class="preset-btn" onclick="fillSample('otp')">OTP (Should Ignore)</button>
+    </div>
+    <div class="form-row-2">
+      <div class="field">
+        <label for="testSender">Sender / App</label>
+        <input type="text" id="testSender" value="JD-HDFCBK">
+      </div>
+      <div class="field">
+        <label for="testSource">Source</label>
+        <select id="testSource">
+          <option value="android_sms">android_sms</option>
+          <option value="android_notification">android_notification</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label for="testText">SMS / Notification Text</label>
+      <textarea id="testText" rows="3" placeholder="Paste bank SMS or UPI notification..."></textarea>
+    </div>
+    <button type="button" class="btn primary" id="testSubmitBtn" onclick="submitTestMessage()">Parse &amp; Push Live</button>
+    <div class="status-inline" id="testResult"></div>
+  </div>
+</div>
+
+<!-- Modal 3: Manual UPI Payment -->
+<div class="modal-backdrop" id="manualModal" onclick="if(event.target===this) closeModal('manualModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Log UPI Payment Manually</h3>
+      <button type="button" class="close-btn" onclick="closeModal('manualModal')">&times;</button>
+    </div>
+    <form onsubmit="submitManual(event)">
+      <div class="form-row-2">
+        <div class="field">
+          <label for="mDir">Direction</label>
+          <select id="mDir">
+            <option value="PAID">Paid to Vendor</option>
+            <option value="RECEIVED">Payment Received</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mAmount">Amount (₹)</label>
+          <input type="number" id="mAmount" min="0.01" step="0.01" required>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="mName">Vendor / Payer Name</label>
+          <input type="text" id="mName" required placeholder="e.g. Swiggy">
+        </div>
+        <div class="field">
+          <label for="mVpa">UPI ID / VPA (optional)</label>
+          <input type="text" id="mVpa" placeholder="e.g. swiggy@icici">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="mCat">Category</label>
+          <select id="mCat"></select>
+        </div>
+        <div class="field">
+          <label for="mStatus">Status</label>
+          <select id="mStatus">
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="PENDING">PENDING</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="mUtr">UTR / Ref (optional)</label>
+          <input type="text" id="mUtr" placeholder="12-digit UPI ref">
+        </div>
+        <div class="field">
+          <label for="mNote">Note (optional)</label>
+          <input type="text" id="mNote" placeholder="Short remark">
+        </div>
+      </div>
+      <button type="submit" class="btn primary">Save Payment</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let state = {{ initial_data | tojson }};
+let apiKeys = {{ api_keys | tojson }};
+const categories = {{ categories | tojson }};
+let shareMode = 'vendors';
+let lastHighlightId = null;
+
+function fmt(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function isoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.className = 'toast'; }, 4000);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function populateCategorySelects() {
+  const fCat = document.getElementById('fCat');
+  const mCat = document.getElementById('mCat');
+  categories.forEach(c => {
+    const o1 = document.createElement('option'); o1.value = c; o1.textContent = c; fCat.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value = c; o2.textContent = c; mCat.appendChild(o2);
+  });
+}
+
+function setPreset(preset) {
+  const end = new Date();
+  const start = new Date();
+  if (preset === '7d') start.setDate(end.getDate() - 6);
+  else if (preset === '30d') start.setDate(end.getDate() - 29);
+  else if (preset === '90d') start.setDate(end.getDate() - 89);
+  else if (preset === 'all') start.setDate(end.getDate() - 364);
+
+  document.getElementById('fFrom').value = isoDate(start);
+  document.getElementById('fTo').value = isoDate(end);
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === preset);
+  });
+}
+
+function resetFilters() {
+  setPreset('30d');
+  document.getElementById('fDir').value = 'ALL';
+  document.getElementById('fCat').value = 'ALL';
+  document.getElementById('fStatus').value = 'ALL';
+  document.getElementById('fSearch').value = '';
+  document.getElementById('fMin').value = '';
+  document.getElementById('fMax').value = '';
+  applyFilters();
+}
+
+async function applyFilters() {
+  const params = new URLSearchParams();
+  const add = (k, v) => { if (v !== '' && v !== null && v !== undefined) params.set(k, v); };
+  add('date_from', document.getElementById('fFrom').value);
+  add('date_to', document.getElementById('fTo').value);
+  add('direction', document.getElementById('fDir').value);
+  add('category', document.getElementById('fCat').value);
+  add('status', document.getElementById('fStatus').value);
+  add('search', document.getElementById('fSearch').value.trim());
+  add('min_amount', document.getElementById('fMin').value);
+  add('max_amount', document.getElementById('fMax').value);
+
+  try {
+    const res = await fetch('/api/upi/dashboard?' + params.toString());
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Failed to load UPI data');
+    state = json;
+    renderAll();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+function switchShare(mode) {
+  shareMode = mode;
+  document.getElementById('segVendors').classList.toggle('active', mode === 'vendors');
+  document.getElementById('segPayers').classList.toggle('active', mode === 'payers');
+  document.getElementById('shareTitle').textContent = mode === 'vendors' ? 'Vendor Payment Share' : 'Received From Share';
+  document.getElementById('shareSub').textContent = mode === 'vendors' ? '% of total paid to each vendor' : '% of total received from each sender';
+  renderShareChart();
+}
+
+function renderKpis() {
+  const k = state.kpis || {};
+  const f = state.filters || {};
+  document.getElementById('kpiRecv').textContent = fmt(k.total_received);
+  document.getElementById('kpiRecvSub').textContent = `${k.received_count || 0} credit(s)`;
+  document.getElementById('kpiPaid').textContent = fmt(k.total_paid);
+  document.getElementById('kpiPaidSub').textContent = `${k.paid_count || 0} debit(s)`;
+  const net = Number(k.net_flow || 0);
+  const netEl = document.getElementById('kpiNet');
+  netEl.textContent = (net >= 0 ? '+' : '-') + fmt(Math.abs(net));
+  netEl.style.color = net >= 0 ? 'var(--mint)' : 'var(--stamp)';
+  document.getElementById('kpiRangeSub').textContent = `${f.date_from || ''} → ${f.date_to || ''}`;
+  document.getElementById('kpiTopShare').textContent = `${k.top_vendor_share_pct || 0}%`;
+  document.getElementById('kpiTopName').textContent = k.top_vendor_name && k.top_vendor_name !== '—'
+    ? `${k.top_vendor_name} (${fmt(k.top_vendor_amount)})`
+    : 'No vendor debits yet';
+  document.getElementById('kpiCount').textContent = k.txn_count || 0;
+}
+
+const plotCfg = { displayModeBar: false, responsive: true };
+const fontSpec = { family: 'IBM Plex Mono, monospace', color: '#57644F', size: 10.5 };
+
+function renderTrendChart() {
+  const series = state.daily_series || [];
+  const x = series.map(d => d.date);
+  const paid = series.map(d => d.paid);
+  const recv = series.map(d => d.received);
+
+  document.getElementById('trendSub').textContent = `${state.filters.date_from} → ${state.filters.date_to} · Daily cash flow`;
+  Plotly.newPlot('chartTrend', [
+    {
+      name: 'Received',
+      x, y: recv,
+      type: 'bar',
+      marker: { color: '#3D6B48', opacity: 0.9 },
+      hovertemplate: '%{x}<br>Received: ₹%{y:,.2f}<extra></extra>',
+    },
+    {
+      name: 'Paid to Vendors',
+      x, y: paid,
+      type: 'bar',
+      marker: { color: '#A5382B', opacity: 0.88 },
+      hovertemplate: '%{x}<br>Paid: ₹%{y:,.2f}<extra></extra>',
+    },
+  ], {
+    barmode: 'group',
+    margin: { t: 10, r: 16, b: 36, l: 58 },
+    paper_bgcolor: 'transparent',
+    plot_bgcolor: 'transparent',
+    font: fontSpec,
+    legend: { orientation: 'h', y: 1.12, x: 0 },
+    xaxis: { gridcolor: '#ECEEE4' },
+    yaxis: { gridcolor: '#ECEEE4', tickprefix: '₹' },
+  }, plotCfg);
+}
+
+function renderShareChart() {
+  const list = shareMode === 'vendors' ? (state.vendor_share || []) : (state.payer_share || []);
+  const el = document.getElementById('chartShare');
+  if (!list.length) {
+    Plotly.purge(el);
+    el.innerHTML = '<div class="empty" style="padding-top:95px;">No transactions in this period yet.</div>';
+    return;
+  }
+  const top = list.slice(0, 8);
+  const palette = ['#20402F', '#A5382B', '#A9822F', '#4E7C59', '#C86D51', '#7A8C6E', '#8A6F32', '#3F5E4D'];
+  Plotly.newPlot(el, [{
+    type: 'pie',
+    hole: 0.52,
+    labels: top.map(x => x.name),
+    values: top.map(x => x.amount),
+    marker: { colors: palette },
+    textinfo: 'percent',
+    textposition: 'inside',
+    hovertemplate: '<b>%{label}</b><br>₹%{value:,.2f} (%{percent})<extra></extra>',
+  }], {
+    margin: { t: 10, r: 10, b: 10, l: 10 },
+    paper_bgcolor: 'transparent',
+    font: fontSpec,
+    legend: { orientation: 'v', x: 1.0, y: 0.5, font: { size: 10 } },
+  }, plotCfg);
+}
+
+function renderCategoryChart() {
+  const cats = state.category_share || [];
+  const el = document.getElementById('chartCategory');
+  if (!cats.length) {
+    Plotly.purge(el);
+    el.innerHTML = '<div class="empty" style="padding-top:95px;">No category spend data yet.</div>';
+    return;
+  }
+  const ordered = [...cats].reverse();
+  Plotly.newPlot(el, [{
+    type: 'bar',
+    orientation: 'h',
+    y: ordered.map(c => c.category),
+    x: ordered.map(c => c.amount),
+    text: ordered.map(c => `${c.share_pct}%`),
+    textposition: 'auto',
+    marker: { color: '#20402F' },
+    hovertemplate: '<b>%{y}</b><br>₹%{x:,.2f}<extra></extra>',
+  }], {
+    margin: { t: 10, r: 22, b: 32, l: 118 },
+    paper_bgcolor: 'transparent',
+    plot_bgcolor: 'transparent',
+    font: fontSpec,
+    xaxis: { gridcolor: '#ECEEE4', tickprefix: '₹' },
+  }, plotCfg);
+}
+
+function cell(text, cls = '') {
+  const td = document.createElement('td');
+  if (cls) td.className = cls;
+  td.textContent = text ?? '';
+  return td;
+}
+
+function renderLedger() {
+  const txns = state.transactions || [];
+  document.getElementById('ledgerMeta').textContent = `${txns.length} transaction(s) in selected window`;
+  const wrap = document.getElementById('ledgerWrap');
+  wrap.innerHTML = '';
+
+  if (!txns.length) {
+    wrap.innerHTML = '<div class="empty">No UPI transactions match the selected filters yet. Click <b>Test SMS Parser</b> or <b>Android App &amp; Keys</b> to connect your phone.</div>';
+    return;
+  }
+
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const hrow = document.createElement('tr');
+  ['Date / Time', 'Vendor / Counterparty', 'Type', 'Category', 'Bank / Ref', 'Status', 'Amount', ''].forEach(h => {
+    const th = document.createElement('th');
+    th.textContent = h;
+    if (h === 'Amount') th.style.textAlign = 'right';
+    hrow.appendChild(th);
+  });
+  thead.appendChild(hrow);
+
+  const tbody = document.createElement('tbody');
+  txns.forEach(t => {
+    const tr = document.createElement('tr');
+    if (lastHighlightId && t.id === lastHighlightId) tr.className = 'flash-new';
+
+    const dtTd = document.createElement('td');
+    const dMain = document.createElement('div'); dMain.textContent = t.date;
+    const dSub = document.createElement('div'); dSub.className = 'mono-sub'; dSub.textContent = t.time;
+    dtTd.append(dMain, dSub);
+    tr.appendChild(dtTd);
+
+    const cpTd = document.createElement('td');
+    const cpMain = document.createElement('div'); cpMain.style.fontWeight = '600'; cpMain.textContent = t.counterparty_name;
+    const cpSub = document.createElement('div'); cpSub.className = 'mono-sub';
+    cpSub.textContent = t.counterparty_vpa || t.note || t.source;
+    cpTd.append(cpMain, cpSub);
+    tr.appendChild(cpTd);
+
+    const dirTd = document.createElement('td');
+    const dirPill = document.createElement('span');
+    dirPill.className = 'pill ' + (t.direction === 'RECEIVED' ? 'recv' : 'paid');
+    dirPill.textContent = t.direction === 'RECEIVED' ? '↓ RECEIVED' : '↑ PAID';
+    dirTd.appendChild(dirPill);
+    tr.appendChild(dirTd);
+
+    const catTd = document.createElement('td');
+    const sel = document.createElement('select'); sel.className = 'cat-sel';
+    const opts = categories.includes(t.category) ? categories : [t.category, ...categories];
+    opts.forEach(c => {
+      const o = document.createElement('option'); o.value = c; o.textContent = c;
+      if (c === t.category) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', () => updateCategory(t.id, sel.value));
+    catTd.appendChild(sel);
+    tr.appendChild(catTd);
+
+    const refTd = document.createElement('td');
+    const rMain = document.createElement('div'); rMain.textContent = t.bank_or_app || '—';
+    const rSub = document.createElement('div'); rSub.className = 'mono-sub'; rSub.textContent = t.utr_ref ? `UTR: ${t.utr_ref}` : t.source;
+    refTd.append(rMain, rSub);
+    tr.appendChild(refTd);
+
+    const stTd = document.createElement('td');
+    const stPill = document.createElement('span');
+    stPill.className = 'pill ' + (t.status === 'SUCCESS' ? 'recv' : (t.status === 'PENDING' ? 'pending' : 'failed'));
+    stPill.textContent = t.status;
+    stTd.appendChild(stPill);
+    tr.appendChild(stTd);
+
+    const amtTd = cell((t.direction === 'RECEIVED' ? '+' : '-') + fmt(t.amount), 'num ' + (t.direction === 'RECEIVED' ? 'amt-recv' : 'amt-paid'));
+    tr.appendChild(amtTd);
+
+    const actTd = document.createElement('td');
+    const del = document.createElement('button');
+    del.className = 'btn small danger'; del.textContent = '×';
+    del.title = 'Delete transaction';
+    del.addEventListener('click', () => deleteTxn(t.id));
+    actTd.appendChild(del);
+    tr.appendChild(actTd);
+
+    tbody.appendChild(tr);
+  });
+
+  table.append(thead, tbody);
+  wrap.appendChild(table);
+  lastHighlightId = null;
+}
+
+function renderAll() {
+  renderKpis();
+  renderTrendChart();
+  renderShareChart();
+  renderCategoryChart();
+  renderLedger();
+}
+
+function renderKeys() {
+  const wrap = document.getElementById('keysList');
+  wrap.innerHTML = '';
+  if (!apiKeys.length) {
+    wrap.innerHTML = '<div style="font-size:12px; color:var(--ink-faint); padding:8px 0;">No API keys yet. Click <b>Generate Key</b> to pair your Android phone.</div>';
+    return;
+  }
+  apiKeys.forEach(k => {
+    const row = document.createElement('div');
+    row.className = 'key-item';
+    const left = document.createElement('div');
+    const name = document.createElement('div');
+    name.style.fontWeight = '600'; name.style.fontSize = '13px';
+    name.textContent = k.label;
+    const meta = document.createElement('div');
+    meta.className = 'mono-sub';
+    meta.textContent = `${k.key_prefix}… · ${k.is_active ? 'Active' : 'Revoked'}${k.last_used_at ? ' · Last used ' + k.last_used_at.slice(0, 16).replace('T', ' ') : ''}`;
+    left.append(name, meta);
+    row.appendChild(left);
+
+    if (k.is_active) {
+      const btn = document.createElement('button');
+      btn.className = 'btn small danger'; btn.textContent = 'Revoke';
+      btn.addEventListener('click', () => revokeKey(k.id));
+      row.appendChild(btn);
+    }
+    wrap.appendChild(row);
+  });
+}
+
+async function generateApiKey() {
+  const label = document.getElementById('newKeyLabel').value.trim() || 'Android Companion';
+  const res = await fetch('/api/upi/keys', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ label }),
+  });
+  const json = await res.json();
+  if (!res.ok) return showToast(json.error || 'Could not create key', true);
+  apiKeys = json.keys || [];
+  document.getElementById('newRawKey').textContent = json.key.raw_key;
+  document.getElementById('keyReveal').classList.add('show');
+  renderKeys();
+}
+
+function copyRawKey() {
+  const val = document.getElementById('newRawKey').textContent;
+  navigator.clipboard.writeText(val).then(() => showToast('API key copied to clipboard.'));
+}
+
+async function revokeKey(id) {
+  const res = await fetch(`/api/upi/keys/${id}`, { method: 'DELETE' });
+  const json = await res.json();
+  if (!res.ok) return showToast(json.error || 'Failed to revoke key', true);
+  apiKeys = json.keys || [];
+  renderKeys();
+  showToast('API key revoked.');
+}
+
+async function updateCategory(id, category) {
+  const res = await fetch(`/api/upi/transactions/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ category }),
+  });
+  if (!res.ok) return showToast('Failed to update category', true);
+  showToast('Category updated.');
+  applyFilters();
+}
+
+async function deleteTxn(id) {
+  const res = await fetch(`/api/upi/transactions/${id}`, { method: 'DELETE' });
+  if (!res.ok) return showToast('Failed to delete transaction', true);
+  showToast('Transaction deleted.');
+  applyFilters();
+}
+
+function fillSample(kind) {
+  const randRef = String(Math.floor(500000000000 + Math.random() * 499999999999));
+  if (kind === 'hdfc') {
+    document.getElementById('testSender').value = 'JD-HDFCBK';
+    document.getElementById('testSource').value = 'android_sms';
+    document.getElementById('testText').value = `Sent Rs.450.00 from HDFC Bank A/C *1234 to ZOMATO on 01-01-27. Ref ${randRef}. Avl Bal Rs.24,150.00`;
+  } else if (kind === 'sbi') {
+    document.getElementById('testSender').value = 'VM-SBIUPI';
+    document.getElementById('testSource').value = 'android_sms';
+    document.getElementById('testText').value = `Your A/C XXXXX1234 credited by Rs.3500.00 on 01Jan27 from rahul.verma@okicici (UPI Ref ${randRef}).`;
+  } else if (kind === 'gpay') {
+    document.getElementById('testSender').value = 'Google Pay';
+    document.getElementById('testSource').value = 'android_notification';
+    document.getElementById('testText').value = 'You paid DMart ₹1,280.00 via UPI';
+  } else {
+    document.getElementById('testSender').value = 'AD-HDFCBK';
+    document.getElementById('testSource').value = 'android_sms';
+    document.getElementById('testText').value = '482913 is your OTP for online transaction of Rs.500. Do not share OTP with anyone.';
+  }
+}
+
+async function submitTestMessage() {
+  const btn = document.getElementById('testSubmitBtn');
+  const box = document.getElementById('testResult');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/upi/test-message', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sender: document.getElementById('testSender').value,
+        source: document.getElementById('testSource').value,
+        text: document.getElementById('testText').value,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Parse failed');
+    box.className = 'status-inline show ok';
+    if (json.status === 'created') {
+      const t = json.transaction;
+      box.textContent = `CREATED [${json.parser}]: ${t.direction} ${fmt(t.amount)} · ${t.counterparty_name} · ${t.category}`;
+    } else if (json.status === 'duplicate') {
+      box.textContent = `DUPLICATE SKIPPED (matched existing ${json.transaction.direction} ${fmt(json.transaction.amount)} to ${json.transaction.counterparty_name})`;
+    } else {
+      box.textContent = `IGNORED safely (reason: ${json.reason})`;
+    }
+  } catch (err) {
+    box.className = 'status-inline show err';
+    box.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function submitManual(e) {
+  e.preventDefault();
+  const res = await fetch('/api/upi/manual', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      direction: document.getElementById('mDir').value,
+      amount: Number(document.getElementById('mAmount').value),
+      counterparty_name: document.getElementById('mName').value,
+      counterparty_vpa: document.getElementById('mVpa').value || null,
+      category: document.getElementById('mCat').value,
+      status: document.getElementById('mStatus').value,
+      utr_ref: document.getElementById('mUtr').value || null,
+      note: document.getElementById('mNote').value || null,
+    }),
+  });
+  const json = await res.json();
+  if (!res.ok) return showToast(json.error || 'Failed to save', true);
+  closeModal('manualModal');
+  e.target.reset();
+  showToast('Payment saved.');
+}
+
+function connectSSE() {
+  const badge = document.getElementById('liveBadge');
+  const text = document.getElementById('liveText');
+  const es = new EventSource('/api/upi/stream');
+
+  es.addEventListener('connected', () => {
+    badge.classList.remove('offline');
+    text.textContent = 'Live';
+  });
+
+  es.addEventListener('upi_transaction', ev => {
+    try {
+      const txn = JSON.parse(ev.data);
+      lastHighlightId = txn.id;
+      showToast(`Live UPI ${txn.direction}: ${fmt(txn.amount)} · ${txn.counterparty_name}`);
+      applyFilters();
+    } catch (_) {}
+  });
+
+  es.addEventListener('upi_deleted', () => applyFilters());
+
+  es.onerror = () => {
+    badge.classList.add('offline');
+    text.textContent = 'Reconnecting...';
+  };
+}
+
+// Init
+document.getElementById('webhookUrlBox').textContent = `${window.location.origin}/api/upi/ingest`;
+populateCategorySelects();
+document.getElementById('fFrom').value = state.filters.date_from;
+document.getElementById('fTo').value = state.filters.date_to;
+document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => { setPreset(btn.dataset.preset); applyFilters(); });
+});
+fillSample('hdfc');
+renderKeys();
+renderAll();
+connectSSE();
+</script>
+</body>
+</html>

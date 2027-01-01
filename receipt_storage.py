@@ -1,27 +1,33 @@
-"""Permanent per-user receipt storage."""
+"""Permanent per-user receipt storage (DB-indexed, local file bytes)."""
 
 from datetime import datetime, timezone
 import hashlib
-import json
 import mimetypes
 from pathlib import Path
 import re
 from typing import Optional
 import uuid
 
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
+from database import SessionLocal
+from models import Receipt, User
+
 # Storage Configuration
 DATA_ROOT = Path("data")
 USERS_ROOT = DATA_ROOT / "users"
 USERS_ROOT.mkdir(parents=True, exist_ok=True)
 
-# Allowed File Types
-ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
+# Allowed File Types (images + PDF invoices)
+ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".pdf"}
 ALLOWED_MIME_TYPES = {
     "image/jpeg",
     "image/png",
     "image/webp",
     "image/gif",
     "image/bmp",
+    "application/pdf",
 }
 
 
@@ -48,30 +54,27 @@ def get_receipts_directory(username: str) -> Path:
     return directory
 
 
-def get_receipts_index_path(username: str) -> Path:
-    """Path of the receipt metadata JSON file."""
-    return get_user_directory(username) / "receipts.json"
+def _get_user(db: Session, username: str) -> Optional[User]:
+    if not username:
+        return None
+    return db.query(User).filter(func.lower(User.username) == str(username).strip().lower()).first()
 
 
-# Index Helpers
-def _load_index(username: str) -> list:
-    """Load receipt metadata."""
-    path = get_receipts_index_path(username)
-    if not path.exists():
-        return []
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, list) else []
-    except (OSError, json.JSONDecodeError):
-        return []
-
-
-def _save_index(username: str, records: list) -> None:
-    path = get_receipts_index_path(username)
-    path.write_text(
-        json.dumps(records, indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
+def _receipt_to_dict(record: Receipt, username: str) -> dict:
+    return {
+        "receipt_id": record.id,
+        "original_filename": record.original_filename,
+        "stored_filename": record.stored_filename,
+        "relative_path": record.relative_path,
+        "sha256": record.sha256,
+        "mime_type": record.mime_type,
+        "size_bytes": record.size_bytes,
+        "uploaded_at": record.uploaded_at.isoformat() if record.uploaded_at else None,
+        "request_id": record.request_id,
+        "user_id": username,
+        "storage_backend": record.storage_backend,
+        "storage_key": record.storage_key,
+    }
 
 
 # Hashing
@@ -90,8 +93,9 @@ def save_receipt(
     source_path: str,
     original_filename: str,
     request_id: Optional[str] = None,
+    db: Optional[Session] = None,
 ) -> dict:
-    """Permanently save an uploaded receipt and return its metadata."""
+    """Permanently save an uploaded receipt file and index it in the DB."""
     source = Path(source_path)
     if not source.exists():
         raise FileNotFoundError("Receipt file does not exist.")
@@ -101,91 +105,184 @@ def save_receipt(
         raise ValueError("Unsupported receipt image type.")
 
     file_hash = _sha256(source)
-    records = _load_index(username)
 
-    # Check for duplicate
-    for record in records:
-        if record.get("sha256") == file_hash:
+    owns_session = db is None
+    session = db or SessionLocal()
+    try:
+        user = _get_user(session, username)
+        if not user:
+            raise ValueError(f"Unknown user: {username}")
+
+        # Check for duplicate by (user_id, sha256)
+        existing = (
+            session.query(Receipt)
+            .filter(Receipt.user_id == user.id, Receipt.sha256 == file_hash)
+            .first()
+        )
+        if existing:
+            existing_path = get_user_directory(user.username) / (existing.relative_path or "")
+            if not existing_path.is_file():
+                destination = get_receipts_directory(user.username) / existing.stored_filename
+                destination.write_bytes(source.read_bytes())
+                existing.relative_path = destination.relative_to(get_user_directory(user.username)).as_posix()
             if request_id:
-                record["last_request_id"] = request_id
-                _save_index(username, records)
-            return record
+                existing.request_id = request_id
+            session.commit()
+            return _receipt_to_dict(existing, user.username)
 
-    receipt_id = uuid.uuid4().hex[:16]
-    destination = get_receipts_directory(username) / f"{receipt_id}{ext}"
-    destination.write_bytes(source.read_bytes())
+        receipt_id = uuid.uuid4().hex[:16]
+        destination = get_receipts_directory(user.username) / f"{receipt_id}{ext}"
+        destination.write_bytes(source.read_bytes())
 
-    record = {
-        "receipt_id": receipt_id,
-        "original_filename": Path(original_filename or source.name).name,
-        "stored_filename": destination.name,
-        "relative_path": destination.relative_to(get_user_directory(username)).as_posix(),
-        "sha256": file_hash,
-        "mime_type": mimetypes.guess_type(destination.name)[0] or "application/octet-stream",
-        "size_bytes": destination.stat().st_size,
-        "uploaded_at": datetime.now(timezone.utc).isoformat(),
-        "request_id": request_id,
-        "user_id": str(username),
-    }
-
-    records.insert(0, record)
-    _save_index(username, records)
-    return record
-
-
-def list_receipts(username: str) -> list:
-    """List all receipts, pruning records whose files no longer exist."""
-    records = _load_index(username)
-    valid_records, changed = [], False
-
-    for record in records:
-        path = get_user_directory(username) / record.get("relative_path", "")
-        if path.is_file():
-            valid_records.append(record)
-        else:
-            changed = True
-
-    if changed:
-        _save_index(username, valid_records)
-
-    return valid_records
+        record = Receipt(
+            id=receipt_id,
+            user_id=user.id,
+            original_filename=Path(original_filename or source.name).name[:255],
+            stored_filename=destination.name,
+            relative_path=destination.relative_to(get_user_directory(user.username)).as_posix(),
+            mime_type=mimetypes.guess_type(destination.name)[0] or "application/octet-stream",
+            sha256=file_hash,
+            size_bytes=destination.stat().st_size,
+            uploaded_at=datetime.now(timezone.utc),
+            request_id=request_id,
+            storage_backend="local",
+        )
+        session.add(record)
+        session.commit()
+        session.refresh(record)
+        return _receipt_to_dict(record, user.username)
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        if owns_session:
+            session.close()
 
 
-def get_receipt(username: str, receipt_id: str) -> Optional[dict]:
+def list_receipts(username: str, db: Optional[Session] = None) -> list:
+    """List all receipts for a user, pruning records whose local files no longer exist."""
+    owns_session = db is None
+    session = db or SessionLocal()
+    try:
+        user = _get_user(session, username)
+        if not user:
+            return []
+
+        records = (
+            session.query(Receipt)
+            .filter(Receipt.user_id == user.id)
+            .order_by(Receipt.uploaded_at.desc())
+            .all()
+        )
+        valid_dicts = []
+        changed = False
+        user_dir = get_user_directory(user.username)
+
+        for record in records:
+            if record.storage_backend != "local":
+                valid_dicts.append(_receipt_to_dict(record, user.username))
+                continue
+            path = user_dir / (record.relative_path or "")
+            if path.is_file():
+                valid_dicts.append(_receipt_to_dict(record, user.username))
+            else:
+                session.delete(record)
+                changed = True
+
+        if changed:
+            session.commit()
+
+        return valid_dicts
+    finally:
+        if owns_session:
+            session.close()
+
+
+def get_receipt(
+    username: str,
+    receipt_id: str,
+    db: Optional[Session] = None,
+) -> Optional[dict]:
     """Retrieve metadata for a single receipt."""
-    return next((r for r in list_receipts(username) if r.get("receipt_id") == receipt_id), None)
+    owns_session = db is None
+    session = db or SessionLocal()
+    try:
+        user = _get_user(session, username)
+        if not user:
+            return None
+
+        record = (
+            session.query(Receipt)
+            .filter(Receipt.id == receipt_id, Receipt.user_id == user.id)
+            .first()
+        )
+        if not record:
+            return None
+        if record.storage_backend == "local":
+            path = get_user_directory(user.username) / (record.relative_path or "")
+            if not path.is_file():
+                return None
+        return _receipt_to_dict(record, user.username)
+    finally:
+        if owns_session:
+            session.close()
 
 
-def get_receipt_path(username: str, receipt_id: str) -> Optional[Path]:
+def get_receipt_path(
+    username: str,
+    receipt_id: str,
+    db: Optional[Session] = None,
+) -> Optional[Path]:
     """Retrieve the physical file Path for a receipt."""
-    record = get_receipt(username, receipt_id)
-    if not record:
+    record = get_receipt(username, receipt_id, db=db)
+    if not record or not record.get("relative_path"):
         return None
     path = get_user_directory(username) / record["relative_path"]
     return path if path.is_file() else None
 
 
-def delete_receipt(username: str, receipt_id: str) -> bool:
-    """Delete a receipt file and its associated index record."""
-    records = _load_index(username)
-    target = next((r for r in records if r.get("receipt_id") == receipt_id), None)
-
-    if not target:
-        return False
-
-    path = get_user_directory(username) / target.get("relative_path", "")
+def delete_receipt(
+    username: str,
+    receipt_id: str,
+    db: Optional[Session] = None,
+) -> bool:
+    """Delete a receipt file and its DB row (expenses.receipt_id is SET NULL via FK)."""
+    owns_session = db is None
+    session = db or SessionLocal()
     try:
-        if path.is_file():
-            path.unlink()
-    except OSError:
-        return False
+        user = _get_user(session, username)
+        if not user:
+            return False
 
-    _save_index(username, [r for r in records if r.get("receipt_id") != receipt_id])
-    return True
+        target = (
+            session.query(Receipt)
+            .filter(Receipt.id == receipt_id, Receipt.user_id == user.id)
+            .first()
+        )
+        if not target:
+            return False
+
+        path = get_user_directory(user.username) / (target.relative_path or "")
+        try:
+            if path.is_file():
+                path.unlink()
+        except OSError:
+            return False
+
+        session.delete(target)
+        session.commit()
+        return True
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        if owns_session:
+            session.close()
 
 
 __all__ = [
     "ALLOWED_MIME_TYPES",
+    "ALLOWED_EXTENSIONS",
     "save_receipt",
     "list_receipts",
     "get_receipt",

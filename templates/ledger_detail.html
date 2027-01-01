@@ -504,6 +504,12 @@
             <a href="/reports" class="nav-link">
                 <span class="nav-icon">📊</span> Reports
             </a>
+            <a href="/upi" class="nav-link">
+                <span class="nav-icon">⚡</span> Live UPI
+            </a>
+            <a href="/review" class="nav-link">
+                <span class="nav-icon">✓</span> Review{% if review_count %} <span style="background:var(--stamp);color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-left:4px;">{{ review_count }}</span>{% endif %}
+            </a>
             <a href="/receipts" class="nav-link">
                 <span class="nav-icon">▣</span> Receipt Vault
             </a>

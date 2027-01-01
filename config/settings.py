@@ -43,7 +43,7 @@ GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 # ============================================================
 
 OCR_CPU_THREADS = 8
-MAX_IMAGE_WIDTH = 1200
+MAX_IMAGE_WIDTH = 1800
 MAX_GROQ_WORKERS = 5
 
 

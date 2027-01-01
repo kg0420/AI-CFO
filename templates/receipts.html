@@ -372,6 +372,8 @@
     <div class="actions" style="display: flex; gap: 8px;">
       <a class="btn" href="/simulator" style="background: var(--forest); color: #FBFAF2; border-color: var(--forest);">⚡ Runway Simulator</a>
       <a class="btn" href="/reports">📊 Reports</a>
+      <a class="btn" href="/upi">⚡ Live UPI</a>
+      <a class="btn" href="/review">✓ Review{% if review_count %} ({{ review_count }}){% endif %}</a>
       <a class="btn" href="/">← Dashboard</a>
     </div>
   </div>
@@ -405,12 +407,12 @@
     <label class="dropzone" id="dropzone" for="fileInput">
       <div class="upload-icon">↑</div>
       <div class="upload-title">Click to browse or drag & drop</div>
-      <div class="upload-hint">JPG, PNG, WEBP or GIF · Maximum 10 MB</div>
+      <div class="upload-hint">JPG, PNG, WEBP, GIF or PDF · Maximum 10 MB</div>
       <input
         type="file"
         id="fileInput"
         name="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
+        accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf"
         required
       >
     </label>
@@ -481,7 +483,10 @@ function render() {
   document.getElementById('grid').innerHTML = rows.map(r => `
     <article class="card">
       <div class="thumb">
-        <img src="/receipts/${encodeURIComponent(r.receipt_id)}" alt="${escapeHtml(r.original_filename)}" loading="lazy">
+        ${r.mime_type === 'application/pdf'
+          ? `<div style="text-align:center;color:var(--soft);font-family:'IBM Plex Mono',monospace;"><div style="font-size:40px;">📄</div><div style="font-size:11px;margin-top:6px;">PDF Invoice</div></div>`
+          : `<img src="/receipts/${encodeURIComponent(r.receipt_id)}" alt="${escapeHtml(r.original_filename)}" loading="lazy">`
+        }
       </div>
       <div class="info">
         <div class="name" title="${escapeHtml(r.original_filename)}">${escapeHtml(r.original_filename)}</div>
@@ -517,8 +522,12 @@ let selectedFile = null;
 function selectFile(file) {
   if (!file) return;
 
-  if (!file.type.startsWith('image/')) {
-    status.textContent = 'Please select an image file.';
+  const isAllowed =
+    file.type.startsWith('image/') ||
+    file.type === 'application/pdf' ||
+    file.name.toLowerCase().endsWith('.pdf');
+  if (!isAllowed) {
+    status.textContent = 'Please select an image or PDF file.';
     submitBtn.disabled = true;
     return;
   }

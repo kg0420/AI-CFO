@@ -42,4 +42,27 @@ LINE ITEMS (DETAIL)
 EXPENSE CATEGORY
 Choose the best fit from: Software & IT, Office Supplies, Education, Travel, Food & Dining, Utilities, Marketing, Hardware, Electronics, Clothing & Apparel, Logistics, Entertainment, Professional Services, Groceries, Healthcare, Rent, Insurance, Taxes, Miscellaneous. Base it on the purchased product/service, not the vendor name alone. Default to "Miscellaneous" if unclear.
 
+UTILITY / ELECTRICITY BILLS (e.g., Torrent Power, MSEDCL, BESCOM, Gas, Water)
+    - Bills may be bilingual (e.g., English + Marathi/Hindi). Match every numeric value strictly to the printed label on the SAME row.
+    - Never shift values between adjacent rows (especially a) Fixed Charges, b) Energy Charges, c) Wheeling Charge, d) Fuel Surcharge, e) Other Charges,
+    f) Electricity Duty, g) Tax on Sale).
+    - grand_total: Use the EXACT decimal value of "Amount Upto Due Date" from the left Particulars table (e.g., 1732.51 or 1980.41). NEVER use the rounded integer from the right-side summary box or bottom cheque coupon (e.g., 1730 or 1980), and do NOT pick "Amount Upto Discount Date" or "Amount After Due Date".
+    - taxable_amount_subtotal: Use "Total Energy Charges (a+b+c+d+e)" (the sum of base energy charges before duty/tax/arrears).
+    - total_tax_amount: Sum of "Electricity Duty" + "Tax on Sale" (if only one exists, use that printed value). Put "Electricity Duty" in tax_breakdown.electricity_duty_amount and "Tax on Sale" in tax_breakdown.sales_tax_amount when explicitly printed; leave cgst/sgst/igst null.
+    - total_discount_amount: Use "Prompt Payment Discount" if printed. Never put it in line_items.
+    - other_charges: Use provider "Arrears" included inside the bill total (e.g., "Arrears (Torrent Power Limited)"). Ignore separate notes like "Payable
+    additionally" (e.g., MSEDCL arrears) that are not added to the bill total.
+    - invoice_number: Use "Service Number / ग्राहक क्रमांक" or "Bill No" if printed.
+    - document_metadata.due_date: Extract "Bill Due Date / देयकाच्या मुदतीची तारीख".
+    - document_type: "bill" | expense_category: "Utilities".
+    - line_items: Include ONLY the individual non-zero base energy charge rows from the breakdown (Fixed Charges, Energy Charges, Wheeling Charge, Fuel
+    Surcharge, Other Charges). Do NOT include:
+      * the summary row "Total Energy Charges (a+b+c+d+e)"
+      * Electricity Duty or Tax on Sale (they belong in total_tax_amount)
+      * Arrears (belongs in other_charges)
+      * Prompt Payment Discount (belongs in total_discount_amount)
+      * Delayed Payment Charge / Late Fee After Due Date
+      * Amount Upto Discount Date / Due Date / After Due Date
+      * Separate "Payable additionally" arrears notes
+      
 Before returning: verify the JSON is valid, every required field is present with no extras, "line_items" is a flat array (no nested "items" key), and unknown values are null. Return NOTHING except the JSON object.

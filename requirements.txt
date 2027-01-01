@@ -3,7 +3,8 @@ uvicorn[standard]
 python-multipart
 jinja2
 
-sqlalchemy
+sqlalchemy>=2.0,<3.0
+python-dateutil
 pandas
 plotly
 pillow

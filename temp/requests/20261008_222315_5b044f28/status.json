@@ -1,4 +1,0 @@
-{
-    "status": "FAILED",
-    "message": "OCR completed but all configured LLM providers failed."
-}

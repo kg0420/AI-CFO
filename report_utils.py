@@ -122,6 +122,14 @@ def render_report_response(
     # Metrics
     ocr_count = sum(1 for exp in target_expenses if exp.get("data_source") == "ai_ocr")
     manual_count = sum(1 for exp in target_expenses if exp.get("data_source") == "manual_entry")
+    review_count = sum(
+        1 for exp in target_expenses
+        if (exp.get("validation") or {}).get("status") in ("REVIEW_REQUIRED", "UNKNOWN")
+    )
+    pending_review_total = sum(
+        1 for exp in all_expenses
+        if (exp.get("validation") or {}).get("status") in ("REVIEW_REQUIRED", "UNKNOWN")
+    )
     automation_rate = (ocr_count / len(target_expenses) * 100) if target_expenses else 0.0
 
     # Graphs generated for the active target expenses
@@ -140,26 +148,58 @@ def render_report_response(
 
     # Strategic CFO Suggestions tailored to scope
     if scope == "current" and target_expenses:
-        vendor_name = (
-            target_expenses[0].get("seller_details", {}).get("vendor_name")
-            or target_expenses[0].get("merchant_info", {}).get("name")
-            or "Vendor"
-        )
-        cat_name = (
-            target_expenses[0].get("category")
-            or target_expenses[0].get("document_metadata", {}).get("expense_category")
-            or "General"
-        )
-        tax_amt = target_expenses[0].get("financial_totals", {}).get("total_tax_amount")
-        suggestions = [
-            f"Current Receipt Spend: ₹{total_spent:,.2f} recorded for {vendor_name} ({cat_name}).",
-            f"Automation Verification: {automation_rate:.0f}% automated via Gemini Multimodal Vision.",
-        ]
-        if tax_amt is not None and float(tax_amt) > 0:
-            suggestions.append(f"Tax Breakdown: ₹{float(tax_amt):,.2f} recorded on this invoice.")
+        if len(target_expenses) == 1:
+            doc = target_expenses[0]
+            vendor_name = (
+                (doc.get("seller_details") or {}).get("vendor_name")
+                or (doc.get("merchant_info") or {}).get("name")
+                or "Vendor"
+            )
+            cat_name = (
+                doc.get("category")
+                or (doc.get("document_metadata") or {}).get("expense_category")
+                or "General"
+            )
+            tax_amt = float((doc.get("financial_totals") or {}).get("total_tax_amount") or 0)
+            suggestions = [
+                f"Current Receipt Spend: ₹{total_spent:,.2f} recorded for {vendor_name} ({cat_name}).",
+                f"Automation Verification: {automation_rate:.0f}% automated via Gemini Multimodal Vision.",
+            ]
+            if tax_amt > 0:
+                suggestions.append(f"Tax Breakdown: ₹{tax_amt:,.2f} recorded on this invoice.")
+        else:
+            vendor_totals = {}
+            cat_totals = {}
+            total_tax = 0.0
+            for doc in target_expenses:
+                amt = float((doc.get("financial_totals") or {}).get("grand_total") or 0)
+                v = (
+                    (doc.get("seller_details") or {}).get("vendor_name")
+                    or (doc.get("merchant_info") or {}).get("name")
+                    or "Unknown Vendor"
+                )
+                c = (
+                    doc.get("category")
+                    or (doc.get("document_metadata") or {}).get("expense_category")
+                    or "General"
+                )
+                vendor_totals[v] = vendor_totals.get(v, 0.0) + amt
+                cat_totals[c] = cat_totals.get(c, 0.0) + amt
+                total_tax += float((doc.get("financial_totals") or {}).get("total_tax_amount") or 0)
+
+            top_vendor, top_v_amt = max(vendor_totals.items(), key=lambda x: x[1])
+            top_cat, top_c_amt = max(cat_totals.items(), key=lambda x: x[1])
+            suggestions = [
+                f"Batch Spend: ₹{total_spent:,.2f} across {len(target_expenses)} receipt(s).",
+                f"Top Vendor: {top_vendor} (₹{top_v_amt:,.2f}) | Top Category: {top_cat} (₹{top_c_amt:,.2f}).",
+                f"Automation Verification: {automation_rate:.0f}% automated via Gemini Multimodal Vision.",
+            ]
+            if total_tax > 0:
+                suggestions.append(f"Combined Batch Tax: ₹{total_tax:,.2f} across all receipts in this batch.")
+
         if all_time_spent > 0:
             pct = (total_spent / all_time_spent) * 100
-            suggestions.append(f"Historical Comparison: Current receipt represents {pct:.1f}% of total recorded ledger spend (₹{all_time_spent:,.2f}).")
+            suggestions.append(f"Historical Comparison: Current batch represents {pct:.1f}% of total recorded ledger spend (₹{all_time_spent:,.2f}).")
     else:
         suggestions = [
             f"Total recorded ledger spend: ₹{total_spent:,.2f} across {len(all_expenses)} entries.",
@@ -186,6 +226,8 @@ def render_report_response(
                 "total_entries": len(target_expenses),
                 "ai_processed": ocr_count,
                 "human_manual": manual_count,
+                "review_count": review_count,
+                "pending_review_total": pending_review_total,
             },
             "graph_donut": graphs.get("graph_donut"),
             "graph_vendor": graphs.get("graph_vendor"),

@@ -318,6 +318,12 @@
                         "number",
                         "null"
                     ]
+                },
+                "electricity_duty_amount": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
                 }
             },
             "required": [
@@ -326,7 +332,8 @@
                 "igst_amount",
                 "vat_amount",
                 "sales_tax_amount",
-                "tax_cess_amount"
+                "tax_cess_amount",
+                "electricity_duty_amount"
             ]
         },
         "payment_details": {

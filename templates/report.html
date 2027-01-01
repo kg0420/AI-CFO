@@ -23,6 +23,7 @@
     --forest:#20402F;
     --forest-dark:#152B20;
     --shadow: rgba(32,48,31,0.14);
+    --mint: #5F7A5A;
   }
 
   *{ box-sizing:border-box; }
@@ -616,6 +617,12 @@
     <a href="/reports" class="nav-link active">
       <span class="nav-icon">📊</span> Reports
     </a>
+    <a href="/upi" class="nav-link">
+      <span class="nav-icon">⚡</span> Live UPI
+    </a>
+    <a href="/review" class="nav-link">
+      <span class="nav-icon">✓</span> Review{% if metrics and metrics.pending_review_total %} <span style="background:var(--stamp);color:#fff;padding:1px 6px;border-radius:999px;font-size:9.5px;margin-left:4px;">{{ metrics.pending_review_total }}</span>{% endif %}
+    </a>
     <a href="/receipts" class="nav-link">
       <span class="nav-icon">▣</span> Receipt Vault
     </a>
@@ -714,12 +721,19 @@
           100%
         {% endif %}
       </div>
-      <div class="kpi-sub">PaddleOCR + AI Multi-LLM</div>
+      <div class="kpi-sub">Gemini Vision + AI Multi-LLM</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Audit Status</div>
+      {% if metrics and metrics.review_count and metrics.review_count > 0 %}
+      <a href="/review" style="text-decoration:none;">
+        <div class="kpi-val" style="color: var(--stamp); font-size: 20px;">⚠ {{ metrics.review_count }} Needs Review</div>
+        <div class="kpi-sub" style="color: var(--stamp);">Open side-by-side Review Queue →</div>
+      </a>
+      {% else %}
       <div class="kpi-val" style="color: var(--mint);">✓ Balanced</div>
-      <div class="kpi-sub">{% if scope == 'current' %}Current Receipt Verified{% else %}Reconciled to Vault storage{% endif %}</div>
+      <div class="kpi-sub">{% if scope == 'current' %}Current Receipt Verified{% else %}All entries validated{% endif %}</div>
+      {% endif %}
     </div>
   </div>
 
@@ -759,6 +773,28 @@
       <div class="chart-box wide">
         <div class="exhibit">Exhibit F · Data Source Breakdown</div>
         <div class="chart-inner">{{ graph_source | safe }}</div>
+      </div>
+
+      <div class="chart-box wide no-print" id="forecast-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <div class="exhibit" style="margin:0;">Exhibit G · ML Spend Forecast (<span id="fcMethod">Loading...</span>)</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:10.5px;">
+            <select id="fcCategory" style="padding:4px 8px;border:1px solid var(--line-strong);border-radius:3px;background:#fff;">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="fcHorizon" style="padding:4px 8px;border:1px solid var(--line-strong);border-radius:3px;background:#fff;">
+              <option value="3" selected>Next 3 months</option>
+              <option value="6">Next 6 months</option>
+            </select>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--ink-soft);">
+              <input type="checkbox" id="fcOutliers" checked> Exclude Outliers
+            </label>
+          </div>
+        </div>
+        <div id="fcStats" style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);margin-bottom:8px;"></div>
+        <div class="chart-inner" id="fcChart">
+          <p style="text-align:center;color:#8B9682;padding:36px 0;">Computing time-series forecast...</p>
+        </div>
       </div>
     </div>
   </section>
@@ -836,7 +872,28 @@
         </div>
         <div class="form-group">
           <label for="edit-category">Category</label>
-          <input type="text" id="edit-category" required>
+          <select id="edit-category" required style="width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:4px;font-family:'Work Sans',sans-serif;font-size:13.5px;background:#fff;">
+            <option value="Software & IT">Software &amp; IT</option>
+            <option value="Office Supplies">Office Supplies</option>
+            <option value="Education">Education</option>
+            <option value="Travel">Travel</option>
+            <option value="Food & Dining">Food &amp; Dining</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Hardware">Hardware</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Clothing & Apparel">Clothing &amp; Apparel</option>
+            <option value="Logistics">Logistics</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Professional Services">Professional Services</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Rent">Rent</option>
+            <option value="Insurance">Insurance</option>
+            <option value="Taxes">Taxes</option>
+            <option value="Miscellaneous">Miscellaneous</option>
+            <option value="General">General</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="edit-amount">Amount (₹)</label>
@@ -895,6 +952,8 @@
 
   window.addEventListener('beforeprint', resizeChartsForPrint);
 
+  const chatHistoryTurns = [];
+
   async function sendMessage() {
     const inputField = document.getElementById('chat-input');
     const message = inputField.value.trim();
@@ -917,13 +976,21 @@
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: message, batch_id: '{{ active_batch_id or "" }}', scope: '{{ scope or "current" }}' })
+        body: JSON.stringify({
+          message: message,
+          batch_id: '{{ active_batch_id or "" }}',
+          scope: '{{ scope or "current" }}',
+          history: chatHistoryTurns.slice(-6)
+        })
       });
 
       const data = await response.json();
       document.getElementById(loadingId).remove();
 
       if (response.ok) {
+        chatHistoryTurns.push({ role: 'user', content: message });
+        const plainReply = (data.reply || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        chatHistoryTurns.push({ role: 'assistant', content: plainReply.slice(0, 500) });
         chatHistory.innerHTML += `
           <div class="msg ai"><b>AI CFO</b>${data.reply}</div>
         `;
@@ -942,12 +1009,24 @@
   });
 
   /* ---------- LEDGER ACTIONS (EDIT & DELETE) ---------- */
+  function setEditCategory(val) {
+    const sel = document.getElementById('edit-category');
+    const target = val || 'Miscellaneous';
+    if (!Array.from(sel.options).some(o => o.value === target)) {
+      const opt = document.createElement('option');
+      opt.value = target;
+      opt.textContent = target;
+      sel.appendChild(opt);
+    }
+    sel.value = target;
+  }
+
   function openEditModalFromButton(btn) {
     const ds = btn.dataset;
     document.getElementById('edit-id').value = ds.id || '';
     document.getElementById('edit-merchant').value = ds.merchant || '';
-    document.getElementById('edit-date').value = ds.date || '';
-    document.getElementById('edit-category').value = ds.category || '';
+    document.getElementById('edit-date').value = /^\d{4}-\d{2}-\d{2}/.test(ds.date || '') ? ds.date.slice(0, 10) : '';
+    setEditCategory(ds.category);
     document.getElementById('edit-amount').value = ds.amount || '';
     document.getElementById('editModal').style.display = 'flex';
   }
@@ -984,30 +1063,16 @@
     };
 
     try {
-      const res = await fetch(`/api/expenses/${id}`, {
+      const res = await fetch(`/api/expenses/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
       if (res.ok) {
-        const row = document.getElementById(`row-${id}`);
-        if (row) {
-          row.querySelector('.cell-merchant b').textContent = payload.merchant;
-          row.querySelector('.cell-date').textContent = payload.date;
-          row.querySelector('.cell-category').textContent = payload.category;
-          row.querySelector('.cell-amount').textContent = `₹${payload.amount.toFixed(2)}`;
-          // Update data-* attributes cleanly without string escaping bugs
-          const editBtn = row.querySelector('.btn-action.edit');
-          if (editBtn) {
-            editBtn.dataset.merchant = payload.merchant;
-            editBtn.dataset.date = payload.date;
-            editBtn.dataset.category = payload.category;
-            editBtn.dataset.amount = payload.amount;
-          }
-        }
         closeEditModal();
-        recalculateTotal();
+        // Reload so KPI cards, Audit Status badge, scope totals, and all Plotly charts stay in sync
+        window.location.reload();
       } else {
         const err = await res.json();
         alert('Failed to update expense: ' + (err.error || 'Unknown error'));
@@ -1020,11 +1085,9 @@
   async function deleteExpense(id) {
     if (!confirm('Are you sure you want to delete this expense from your ledger?')) return;
     try {
-      const res = await fetch(`/api/expenses/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/expenses/${encodeURIComponent(id)}`, { method: 'DELETE' });
       if (res.ok) {
-        const row = document.getElementById(`row-${id}`);
-        if (row) row.remove();
-        recalculateTotal();
+        window.location.reload();
       } else {
         const err = await res.json();
         alert('Failed to delete expense: ' + (err.error || 'Unknown error'));
@@ -1037,12 +1100,82 @@
   function recalculateTotal() {
     let sum = 0;
     document.querySelectorAll('#ledger-table tbody tr').forEach(tr => {
-      const amtTxt = tr.querySelector('.cell-amount')?.textContent.replace(/[^0-9.]/g, '') || '0';
+      const amtTxt = tr.querySelector('.cell-amount')?.textContent.replace(/[^0-9.-]/g, '') || '0';
       sum += parseFloat(amtTxt) || 0;
     });
     const totalElem = document.getElementById('ledger-grand-total');
     if (totalElem) totalElem.textContent = `₹${sum.toFixed(2)}`;
   }
+
+  /* ---------- ML SPEND FORECAST (EXHIBIT G) ---------- */
+  function execScripts(container) {
+    container.querySelectorAll('script').forEach(s => {
+      const ns = document.createElement('script');
+      if (s.src) ns.src = s.src;
+      else ns.textContent = s.textContent;
+      document.body.appendChild(ns);
+      ns.remove();
+    });
+  }
+
+  async function loadSpendForecast() {
+    const catSel = document.getElementById('fcCategory');
+    const horSel = document.getElementById('fcHorizon');
+    const outChk = document.getElementById('fcOutliers');
+    const chartEl = document.getElementById('fcChart');
+    const statsEl = document.getElementById('fcStats');
+    const methodEl = document.getElementById('fcMethod');
+    if (!chartEl) return;
+
+    const params = new URLSearchParams({
+      horizon: horSel.value || '3',
+      category: catSel.value || 'all',
+      exclude_outliers: outChk.checked ? 'true' : 'false',
+    });
+
+    try {
+      const res = await fetch('/api/forecast?' + params.toString());
+      if (!res.ok) return;
+      const fc = await res.json();
+
+      // Populate categories dropdown once while keeping selection
+      if (fc.categories && catSel.options.length <= 1) {
+        fc.categories.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c; o.textContent = c;
+          catSel.appendChild(o);
+        });
+      }
+
+      if (!fc.has_data) {
+        methodEl.textContent = 'Needs Data';
+        statsEl.textContent = fc.message || '';
+        chartEl.innerHTML = fc.chart_html || '';
+        return;
+      }
+
+      methodEl.textContent = fc.method;
+      const parts = [
+        `Avg Forecast: ₹${Number(fc.avg_monthly_forecast).toLocaleString('en-IN')}/mo`,
+        `Total (${fc.horizon} mo): ₹${Number(fc.total_forecast).toLocaleString('en-IN')}`,
+        `History: ${fc.months_analyzed} mo`,
+      ];
+      if (fc.outliers_removed > 0) parts.push(`${fc.outliers_removed} outlier(s) excluded`);
+      if (fc.metrics?.mape !== null && fc.metrics?.mape !== undefined) parts.push(`Holdout MAPE: ${fc.metrics.mape}%`);
+      statsEl.textContent = parts.join('  ·  ');
+
+      chartEl.innerHTML = fc.chart_html || '';
+      execScripts(chartEl);
+    } catch (e) {
+      methodEl.textContent = 'Unavailable';
+    }
+  }
+
+  ['fcCategory', 'fcHorizon', 'fcOutliers'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', loadSpendForecast);
+  });
+  loadSpendForecast();
 </script>
 
 </body>

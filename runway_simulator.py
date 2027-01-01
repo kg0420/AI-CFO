@@ -425,7 +425,7 @@ Financial Data:
             from google.genai import types
             config = types.GenerateContentConfig(max_output_tokens=350, temperature=0.2)
             response = gemini_client.models.generate_content(
-                model="gemini-2.5-flash-lite",
+                model=os.environ.get("GEMINI_CHAT_MODEL", "gemini-2.5-flash-lite"),
                 contents=prompt,
                 config=config,
             )

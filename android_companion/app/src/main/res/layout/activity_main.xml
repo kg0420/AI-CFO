@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#EFEDDF"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#FBFAF2"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="aiCFO · Zero Third-Party Sync"
+            android:textColor="#A9822F"
+            android:textSize="11sp"
+            android:textAllCaps="true"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="UPI Companion"
+            android:textColor="#20301F"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="18dp"
+            android:text="Directly forwards bank SMS and UPI notifications (GPay, PhonePe, Paytm, BHIM) to your own aiCFO webhook. OTPs and promos never leave your phone."
+            android:textColor="#57644F"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Webhook URL (/api/upi/ingest)"
+            android:textColor="#57644F"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/inputUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="https://your-app.example.com/api/upi/ingest"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="API Key (from aiCFO → Live UPI → Android App &amp; Keys)"
+            android:textColor="#57644F"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/inputApiKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="aicfo_upi_..."
+            android:inputType="textPassword"
+            android:singleLine="true"
+            android:layout_marginBottom="14dp" />
+
+        <CheckBox
+            android:id="@+id/chkSms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enable Bank SMS Sync"
+            android:textColor="#20301F" />
+
+        <CheckBox
+            android:id="@+id/chkNotif"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:text="Enable GPay / PhonePe / Paytm Notification Sync"
+            android:textColor="#20301F" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save Settings"
+            android:backgroundTint="#20402F"
+            android:textColor="#FBFAF2" />
+
+        <Button
+            android:id="@+id/btnSmsPerm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="1. Grant SMS Permission"
+            android:backgroundTint="#D8DECB"
+            android:textColor="#20301F" />
+
+        <Button
+            android:id="@+id/btnNotifAccess"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="2. Enable Notification Access"
+            android:backgroundTint="#D8DECB"
+            android:textColor="#20301F" />
+
+        <Button
+            android:id="@+id/btnBattery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="3. Disable Battery Optimization"
+            android:backgroundTint="#D8DECB"
+            android:textColor="#20301F" />
+
+        <Button
+            android:id="@+id/btnTest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Send Test Payment to Dashboard"
+            android:backgroundTint="#A9822F"
+            android:textColor="#FFFFFF" />
+
+        <TextView
+            android:id="@+id/txtStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#EFEDDF"
+            android:padding="12dp"
+            android:fontFamily="monospace"
+            android:text="Status: Not configured yet."
+            android:textColor="#20301F"
+            android:textSize="11.5sp" />
+
+    </LinearLayout>
+</ScrollView>

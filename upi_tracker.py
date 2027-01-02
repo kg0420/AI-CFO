@@ -59,8 +59,9 @@ NOISE_PATTERNS = re.compile(
 
 TXN_ACTION_PATTERNS = re.compile(
     r"\b("
-    r"debited|credited|sent|paid|received|deposited|withdrawn|"
-    r"spent|transferred|payment\s+of|you\s+paid|paid\s+to|received\s+from"
+    r"debited|credited|sent|paid|received|deposited|withdrawn|got|"
+    r"spent|transferred|refund(?:ed)?|added|payment\s+of|you\s+paid|"
+    r"paid\s+to|paid\s+you|sent\s+you|to\s+you|received\s+from|money\s+received"
     r")\b",
     flags=re.IGNORECASE,
 )
@@ -387,22 +388,43 @@ def _parse_with_regex(sender: str, text: str) -> Optional[dict[str, Any]]:
     if amount is None:
         return None
 
-    # 4. Direction (PAID vs RECEIVED)
+    # 4. Direction (PAID vs RECEIVED) — check explicit GPay/PhonePe credit phrases FIRST!
     lower = raw.lower()
-    paid_hit = bool(re.search(r"\b(debited|sent|paid|withdrawn|spent|you\s+paid|payment\s+of)\b", lower))
-    recv_hit = bool(re.search(r"\b(credited|received|deposited|refund(?:ed)?)\b", lower))
+    explicit_recv = bool(
+        re.search(
+            r"\b("
+            r"paid\s+you|sent\s+you|has\s+paid\s+you|has\s+sent\s+you|"
+            r"you\s+received|you\s+got|you\s+have\s+received|money\s+received|"
+            r"received\s+from|(?:sent|paid)\s+(?:rs\.?|inr|₹)?\s*[\d,]+(?:\.\d{1,2})?\s+to\s+you|"
+            r"credited\s+to|credited\s+by|deposited|refund(?:ed)?\s+to|added\s+to|cashback\s+received"
+            r")\b",
+            lower,
+        )
+    )
+    explicit_paid = bool(
+        re.search(
+            r"\b(you\s+paid|you\s+sent|paid\s+to|sent\s+to|debited\s+from|debited\s+by|debited\s+for|withdrawn|spent)\b",
+            lower,
+        )
+    )
 
-    if recv_hit and not paid_hit:
+    if explicit_recv and not explicit_paid:
         direction = "RECEIVED"
-    elif paid_hit and not recv_hit:
+    elif explicit_paid and not explicit_recv:
         direction = "PAID"
-    elif recv_hit and paid_hit:
-        # Use whichever verb appears earlier in the message
-        m_p = re.search(r"\b(debited|sent|paid|withdrawn|spent)\b", lower)
-        m_r = re.search(r"\b(credited|received|deposited|refund(?:ed)?)\b", lower)
-        direction = "RECEIVED" if (m_r and m_p and m_r.start() < m_p.start()) else "PAID"
     else:
-        return None
+        paid_hit = bool(re.search(r"\b(debited|sent|paid|withdrawn|spent|payment\s+of)\b", lower))
+        recv_hit = bool(re.search(r"\b(credited|received|deposited|refund(?:ed)?|got)\b", lower))
+        if recv_hit and not paid_hit:
+            direction = "RECEIVED"
+        elif paid_hit and not recv_hit:
+            direction = "PAID"
+        elif recv_hit and paid_hit:
+            m_p = re.search(r"\b(debited|sent|paid|withdrawn|spent)\b", lower)
+            m_r = re.search(r"\b(credited|received|deposited|refund(?:ed)?|got)\b", lower)
+            direction = "RECEIVED" if (m_r and m_p and m_r.start() < m_p.start()) else "PAID"
+        else:
+            return None
 
     # 5. Status
     if FAILED_PATTERNS.search(raw):
@@ -431,7 +453,14 @@ def _parse_with_regex(sender: str, text: str) -> Optional[dict[str, Any]]:
     vpa_match = re.search(r"\b([A-Za-z0-9._\-]{2,64}@[A-Za-z0-9]{2,32})\b", raw)
     vpa = vpa_match.group(1) if vpa_match else None
 
-    # 8. Counterparty name extraction (prioritize direction-specific prepositions & scan all matches)
+    # 8. Counterparty name extraction (strip leading app-name prefix like "Google Pay — ")
+    cp_scan = re.sub(
+        r"^(?:google\s+pay|gpay|phonepe|paytm|bhim|amazon\s+pay|cred|whatsapp\s+pay)\s*[—\-:|]+\s*",
+        "",
+        raw,
+        flags=re.IGNORECASE,
+    ).strip()
+
     counterparty = ""
     if direction == "PAID":
         patterns = [
@@ -442,14 +471,19 @@ def _parse_with_regex(sender: str, text: str) -> Optional[dict[str, Any]]:
         ]
     else:
         patterns = [
-            r"\b(?:credited\s+by|received\s+from|paid\s+by)\s+([A-Za-z0-9@._&\-\s]{2,50}?)(?=\s+(?:rs\.?|inr|₹|on|via|ref|utr|upi|from|for|in|a/c|acct|account)\b|[.,;\n]|$)",
+            # GPay/PhonePe credit: "Rahul Sharma paid you ₹500" / "Priya has sent you ₹250" / "Amit sent ₹100 to you"
+            r"^([A-Za-z][A-Za-z0-9@._&\-\s]{1,45}?)\s+(?:has\s+)?(?:paid\s+you|sent\s+you|sent\s+(?:rs\.?|inr|₹)?\s*[\d,]+(?:\.\d{1,2})?\s+to\s+you|paid\s+(?:rs\.?|inr|₹)?\s*[\d,]+(?:\.\d{1,2})?\s+to\s+you)",
+            r"\b(?:credited\s+by|received\s+from|paid\s+by|got\s+(?:rs\.?|inr|₹)?\s*[\d,]+(?:\.\d{1,2})?\s+from)\s+([A-Za-z0-9@._&\-\s]{2,50}?)(?=\s+(?:rs\.?|inr|₹|on|via|ref|utr|upi|from|for|in|a/c|acct|account)\b|[.,;\n]|$)",
             r"\b(?:from|by)\s+(?:vpa\s+)?([A-Za-z0-9@._&\-\s]{2,50}?)(?=\s+(?:on|via|ref|utr|upi|to|for|in|a/c|acct|account|rs\.?|inr|₹)\b|[.,;\n]|$)",
             r"\binfo[:\s]+(?:upi/)?(?:[A-Za-z0-9]+/)?([A-Za-z0-9@._&\-\s]{2,40}?)(?=[/.,;\n]|$)",
         ]
 
-    skip_cp_words = {"unknown counterparty", "upi", "bank", "account", "a/c", "your", "rs", "inr", "phonepe", "google pay", "paytm"}
+    skip_cp_words = {
+        "unknown counterparty", "upi", "bank", "account", "a/c", "your", "you",
+        "rs", "inr", "phonepe", "google pay", "gpay", "paytm", "bhim", "money",
+    }
     for pat in patterns:
-        for m in re.finditer(pat, raw, flags=re.IGNORECASE):
+        for m in re.finditer(pat, cp_scan, flags=re.IGNORECASE):
             candidate = _clean_counterparty(m.group(1))
             if (
                 candidate

@@ -20,15 +20,16 @@ object WebhookSender {
     )
 
     private val TXN_REGEX = Regex(
-        """\b(debited|credited|sent|paid|received|deposited|withdrawn|spent|transferred|payment\s+of|you\s+paid)\b""",
+        """\b(debited|credited|sent|paid|received|deposited|withdrawn|got|spent|transferred|refund(?:ed)?|added|payment\s+of|you\s+paid|paid\s+you|sent\s+you|to\s+you|money\s+received|cashback\s+received)\b""",
         RegexOption.IGNORE_CASE
     )
 
-    fun isLikelyTransaction(text: String): Boolean {
+    fun isLikelyTransaction(text: String, allowCurrencyMatch: Boolean = false): Boolean {
         val cleaned = text.trim()
-        if (cleaned.length < 8) return false
+        if (cleaned.length < 6) return false
         if (NOISE_REGEX.containsMatchIn(cleaned)) return false
-        return TXN_REGEX.containsMatchIn(cleaned)
+        if (TXN_REGEX.containsMatchIn(cleaned)) return true
+        return allowCurrencyMatch && Regex("""(₹|rs\.?|inr)\s*[\d,]+""", RegexOption.IGNORE_CASE).containsMatchIn(cleaned)
     }
 
     fun sendAsync(
@@ -37,10 +38,11 @@ object WebhookSender {
         sender: String,
         text: String,
         bypassFilter: Boolean = false,
+        allowCurrencyMatch: Boolean = false,
         onResult: ((Boolean, String) -> Unit)? = null
     ) {
-        if (!bypassFilter && !isLikelyTransaction(text)) {
-            Log.d(TAG, "Skipped non-transaction / OTP message from $sender")
+        if (!bypassFilter && !isLikelyTransaction(text, allowCurrencyMatch)) {
+            Log.d(TAG, "Skipped non-transaction / OTP message from $sender: $text")
             return
         }
 
@@ -67,8 +69,8 @@ object WebhookSender {
 
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
-                    connectTimeout = 8000
-                    readTimeout = 10000
+                    connectTimeout = 10000
+                    readTimeout = 25000
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                     setRequestProperty("X-API-Key", apiKey)

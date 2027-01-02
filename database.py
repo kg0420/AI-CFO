@@ -21,7 +21,7 @@ if IS_SQLITE and os.environ.get("RENDER"):
 
 connect_args = {"check_same_thread": False} if IS_SQLITE else {}
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args)
+engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 
 if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")

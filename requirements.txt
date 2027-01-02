@@ -4,13 +4,14 @@ python-multipart
 jinja2
 
 sqlalchemy>=2.0,<3.0
+psycopg[binary]>=3.1
 psycopg2-binary>=2.9
 python-dateutil
 pandas
 plotly
 pillow
 numpy
-
+psycopg2
 PyJWT
 bcrypt
 

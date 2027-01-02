@@ -27,16 +27,19 @@
   }
 
   *{ box-sizing:border-box; }
+  html{ max-width:100%; overflow-x:clip; }
 
   body{
     margin:0;
+    max-width:100%;
+    overflow-x:clip;
     background-color:var(--paper);
     background-image:
       repeating-linear-gradient(to bottom, transparent 0 30px, #E4E2D2 30px 31px),
       radial-gradient(1100px 500px at 10% -10%, rgba(169,130,47,0.07), transparent 55%);
     color:var(--ink);
     font-family:'Work Sans', sans-serif;
-    padding:16px 16px 64px;
+    padding:0 0 64px;
   }
 
   /* ---------- responsive top navbar ---------- */
@@ -590,16 +593,63 @@
     .chart-inner > div{ width:100% !important; height:100% !important; }
   }
 
+  .head-actions{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    min-width:0;
+  }
+  .ledger-wrap{
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .report-mobile-ledger{
+    display:none;
+    flex-direction:column;
+    gap:10px;
+  }
+  .rm-card{
+    background:#fff;
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .rm-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; min-width:0; }
+  .rm-merchant{ font-weight:600; font-size:14px; color:var(--ink); overflow-wrap:anywhere; }
+  .rm-amt{ font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:14px; color:var(--ink); white-space:nowrap; flex-shrink:0; }
+  .rm-bot{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:6px; border-top:1px dashed var(--line); }
+  .rm-total{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--forest); color:#F3F1E3; border-radius:6px; padding:12px 14px;
+    font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:700;
+  }
   @media (max-width:640px){
-    body{ padding:8px 8px 48px; }
-    .sheet{ padding:16px 12px; }
-    .kpi-grid{ grid-template-columns:1fr 1fr; gap:10px; }
+    body{ padding:0 0 48px; }
+    .sheet{ width:calc(100% - 16px); margin:0 auto; padding:16px 12px; overflow-x:clip; }
+    .head{ flex-direction:column; gap:12px; }
+    .head > div{ min-width:0; width:100%; }
+    .head-actions{ width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .head-actions .export-btn{ width:100%; justify-content:center; padding:10px 8px; font-size:10px; white-space:nowrap; }
+    .scope-nav-bar{ padding:10px; gap:10px; }
+    .scope-toggle-group{ flex-direction:column; width:100%; }
+    .scope-btn{ width:100%; flex-wrap:wrap; justify-content:space-between; padding:10px; font-size:10.5px; }
+    .kpi-grid{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+    .kpi-card{ padding:12px 10px; min-width:0; overflow:hidden; }
+    .kpi-val{ font-size:18px !important; overflow-wrap:anywhere; }
     .chart-grid{ grid-template-columns:1fr; gap:14px; }
     .chart-box{ padding:12px 10px; }
     .chart-inner{ height:300px; min-height:280px; }
     .chart-box.wide .chart-inner{ height:320px; min-height:290px; }
-    .head{ flex-direction:column; }
-    .export-btn{ width:100%; justify-content:center; }
+    .ledger-wrap{ display:none; }
+    .report-mobile-ledger{ display:flex; }
+    .chat-input-area{ flex-direction:column; gap:8px; }
+    .chat-input-area button{ width:100%; }
   }
 </style>
 </head>
@@ -631,7 +681,7 @@
       </h1>
       <div class="meta" id="report-date">Generated —</div>
     </div>
-    <div style="display: flex; gap: 8px; align-items: center;" class="no-print">
+    <div class="head-actions no-print">
       <a href="/ledger" class="export-btn" style="text-decoration: none; background: transparent; color: var(--ink); border: 1px solid var(--line-strong);">
         ▤ Ledger History
       </a>
@@ -828,6 +878,30 @@
           </tr>
         </tfoot>
       </table>
+    </div>
+    <div class="report-mobile-ledger no-print">
+      {% for item in expenses %}
+      <div class="rm-card" id="mrow-{{ item.id }}">
+        <div class="rm-top">
+          <div style="min-width:0;">
+            <div class="rm-merchant">{{ item.merchant }}</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-faint);margin-top:2px;">{{ item.date }}</div>
+          </div>
+          <div class="rm-amt">₹{{ "%.2f"|format(item.amount) }}</div>
+        </div>
+        <div class="rm-bot">
+          <span class="badge">{{ item.category }}</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-action edit" title="Edit Expense" data-id="{{ item.id }}" data-merchant="{{ item.merchant }}" data-date="{{ item.date }}" data-category="{{ item.category }}" data-amount="{{ item.amount }}" onclick="openEditModalFromButton(this)">✏️</button>
+            <button type="button" class="btn-action delete" title="Delete Expense" onclick="deleteExpense('{{ item.id }}')">🗑️</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="rm-total">
+        <span>TOTAL</span>
+        <span>₹{{ "%.2f"|format(total_spent) }}</span>
+      </div>
     </div>
   </section>
 

@@ -33,10 +33,12 @@
         }
 
         * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
 
         body {
             margin: 0;
+            max-width: 100%;
+            overflow-x: clip;
             min-height: 100vh;
             font-family: 'Work Sans', sans-serif;
             color: var(--ink);
@@ -457,6 +459,21 @@
             .summary-grid, .charts { grid-template-columns: 1fr; }
         }
 
+        .mobile-invoice-list { display: none; flex-direction: column; gap: 10px; padding: 12px; }
+        .mi-card {
+            background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .mi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; min-width: 0; }
+        .mi-merchant { font-weight: 600; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+        .mi-amount { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 14px; color: var(--ink); white-space: nowrap; flex-shrink: 0; }
+        .mi-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--line); }
+
+        @media (max-width: 640px) {
+            .table-wrapper { display: none; }
+            .mobile-invoice-list { display: flex; }
+        }
+
         @media (max-width: 600px) {
             .container { width: min(calc(100% - 24px), 620px); }
             .navbar { width: calc(100% - 24px); min-height: 62px; }
@@ -598,6 +615,31 @@
                                 {% endfor %}
                             </tbody>
                         </table>
+                    </div>
+                    <div class="mobile-invoice-list">
+                        {% for expense in batch.expenses %}
+                            {% set merchant = expense.get("merchant_info", {}).get("name") or expense.get("seller_details", {}).get("vendor_name") or expense.get("seller_details", {}).get("platform_or_marketplace") or "Unknown" %}
+                            {% set invoice_date = expense.get("merchant_info", {}).get("date") or expense.get("document_metadata", {}).get("invoice_date") or "-" %}
+                            {% set category = expense.get("category") or expense.get("document_metadata", {}).get("expense_category") or expense.get("expense_category") or "General" %}
+                            {% set amount = expense.get("financial_totals", {}).get("grand_total", 0) or 0 %}
+                            <div class="mi-card">
+                                <div class="mi-top">
+                                    <div style="min-width:0;">
+                                        <div class="mi-merchant">#{{ loop.index }} · {{ merchant }}</div>
+                                        <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-faint);margin-top:2px;">{{ invoice_date }}</div>
+                                    </div>
+                                    <div class="mi-amount">₹{{ "%.2f"|format(amount|float) }}</div>
+                                </div>
+                                <div class="mi-bot">
+                                    <span class="category">{{ category }}</span>
+                                    {% if expense.get("receipt_id") %}
+                                        <a href="/receipts/{{ expense.receipt_id }}" class="receipt-link" target="_blank">↗ View Receipt</a>
+                                    {% else %}
+                                        <span class="no-receipt">No receipt</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
                     </div>
                 {% else %}
                     <div class="empty-ledger">No invoices were found in this processing session.</div>

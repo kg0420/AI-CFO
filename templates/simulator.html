@@ -376,6 +376,8 @@
       border-radius: 4px;
       padding: 20px;
       margin-bottom: 24px;
+      min-width: 0;
+      overflow-x: auto;
     }
     .chart-tag {
       font-family: 'IBM Plex Mono', monospace;
@@ -910,6 +912,24 @@
           console.warn('Plotly script refresh notice:', e);
         }
       });
+      if (window.Plotly) {
+        setTimeout(() => {
+          const isMob = window.innerWidth <= 640;
+          container.querySelectorAll('.plotly-graph-div').forEach(gd => {
+            try {
+              if (isMob) {
+                Plotly.relayout(gd, {
+                  'margin.l': 42, 'margin.r': 10, 'margin.t': 42, 'margin.b': 52,
+                  'xaxis.automargin': true, 'yaxis.automargin': true,
+                  'legend.orientation': 'h', 'legend.x': 0.5, 'legend.xanchor': 'center', 'legend.y': -0.24,
+                }).then(() => Plotly.Plots.resize(gd)).catch(() => {});
+              } else {
+                Plotly.Plots.resize(gd);
+              }
+            } catch (_) {}
+          });
+        }, 120);
+      }
     }
 
     async function refreshAIAdvisory() {

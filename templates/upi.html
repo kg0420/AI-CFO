@@ -138,9 +138,10 @@
   .kpi-sub { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-soft); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Charts */
-  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; min-width: 0; }
   .chart-card {
     background: #fff; border: 1px solid var(--line-strong); border-radius: 6px; padding: 14px 16px;
+    min-width: 0; overflow: hidden;
   }
   .chart-card.full { grid-column: 1 / -1; }
   .chart-head {
@@ -148,8 +149,9 @@
   }
   .chart-title { font-family: 'Spectral', serif; font-size: 17px; font-weight: 600; margin: 0; }
   .chart-sub { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .06em; }
-  .chart-box { width: 100%; height: 290px; }
+  .chart-box { width: 100%; height: 290px; min-width: 0; }
   .chart-box.tall { height: 270px; }
+  .mobile-swipe-hint { display: none; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-faint); margin-bottom: 6px; }
   .seg-toggle { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
   .seg-btn {
     border: none; background: #fff; color: var(--ink-soft); padding: 4px 10px; cursor: pointer;
@@ -233,6 +235,30 @@
   .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 
   @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } .form-row-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    body { padding: 8px 8px 56px; }
+    .shell { width: calc(100% - 4px); padding: 14px 12px; }
+    .head { gap: 12px; padding-bottom: 14px; margin-bottom: 14px; }
+    .head-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .head-actions .btn.primary { grid-column: 1 / -1; }
+    .head-actions .btn { width: 100%; text-align: center; padding: 9px 10px; font-size: 10px; }
+    .filters-card { padding: 12px; }
+    .filter-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .filter-actions { grid-column: 1 / -1; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-grid .kpi-card:last-child { grid-column: 1 / -1; }
+    .kpi-card { padding: 11px 12px; }
+    .kpi-val { font-size: 20px; }
+    .chart-card { padding: 12px 10px; }
+    .chart-title { font-size: 15.5px; }
+    .chart-box { height: 320px; }
+    .chart-box.tall { height: 265px; }
+    .seg-toggle { width: 100%; }
+    .seg-btn { flex: 1; text-align: center; padding: 6px 8px; }
+    .mobile-swipe-hint { display: block; }
+    .toast { left: 10px; right: 10px; bottom: 12px; max-width: none; }
+    .modal { padding: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -389,6 +415,7 @@
       <h2>Live Transaction Ledger</h2>
       <div class="chart-sub" id="ledgerMeta">0 transaction(s) in selected window</div>
     </div>
+    <div class="mobile-swipe-hint">← Swipe horizontally to view all columns →</div>
     <div class="table-wrap" id="ledgerWrap"></div>
   </section>
 </main>
@@ -647,13 +674,17 @@ function renderKpis() {
 }
 
 const plotCfg = { displayModeBar: false, responsive: true };
-const fontSpec = { family: 'IBM Plex Mono, monospace', color: '#57644F', size: 10.5 };
+const isMobile = () => window.innerWidth <= 640;
+function getFontSpec() {
+  return { family: 'IBM Plex Mono, monospace', color: '#57644F', size: isMobile() ? 9.5 : 10.5 };
+}
 
 function renderTrendChart() {
   const series = state.daily_series || [];
   const x = series.map(d => d.date);
   const paid = series.map(d => d.paid);
   const recv = series.map(d => d.received);
+  const mob = isMobile();
 
   document.getElementById('trendSub').textContent = `${state.filters.date_from} → ${state.filters.date_to} · Daily cash flow`;
   Plotly.newPlot('chartTrend', [
@@ -665,7 +696,7 @@ function renderTrendChart() {
       hovertemplate: '%{x}<br>Received: ₹%{y:,.2f}<extra></extra>',
     },
     {
-      name: 'Paid to Vendors',
+      name: 'Paid',
       x, y: paid,
       type: 'bar',
       marker: { color: '#A5382B', opacity: 0.88 },
@@ -673,13 +704,13 @@ function renderTrendChart() {
     },
   ], {
     barmode: 'group',
-    margin: { t: 10, r: 16, b: 36, l: 58 },
+    margin: mob ? { t: 36, r: 8, b: 44, l: 44 } : { t: 28, r: 16, b: 36, l: 58 },
     paper_bgcolor: 'transparent',
     plot_bgcolor: 'transparent',
-    font: fontSpec,
-    legend: { orientation: 'h', y: 1.12, x: 0 },
-    xaxis: { gridcolor: '#ECEEE4' },
-    yaxis: { gridcolor: '#ECEEE4', tickprefix: '₹' },
+    font: getFontSpec(),
+    legend: { orientation: 'h', y: mob ? 1.18 : 1.14, x: 0, font: { size: mob ? 10 : 11 } },
+    xaxis: { gridcolor: '#ECEEE4', automargin: true, nticks: mob ? 5 : 10, tickangle: mob ? -30 : 0 },
+    yaxis: { gridcolor: '#ECEEE4', tickprefix: '₹', automargin: true },
   }, plotCfg);
 }
 
@@ -691,11 +722,13 @@ function renderShareChart() {
     el.innerHTML = '<div class="empty" style="padding-top:95px;">No transactions in this period yet.</div>';
     return;
   }
+  const mob = isMobile();
   const top = list.slice(0, 8);
   const palette = ['#20402F', '#A5382B', '#A9822F', '#4E7C59', '#C86D51', '#7A8C6E', '#8A6F32', '#3F5E4D'];
   Plotly.newPlot(el, [{
     type: 'pie',
-    hole: 0.52,
+    hole: 0.50,
+    domain: mob ? { x: [0.05, 0.95], y: [0.24, 0.98] } : { x: [0, 0.72], y: [0.05, 0.95] },
     labels: top.map(x => x.name),
     values: top.map(x => x.amount),
     marker: { colors: palette },
@@ -703,10 +736,12 @@ function renderShareChart() {
     textposition: 'inside',
     hovertemplate: '<b>%{label}</b><br>₹%{value:,.2f} (%{percent})<extra></extra>',
   }], {
-    margin: { t: 10, r: 10, b: 10, l: 10 },
+    margin: mob ? { t: 6, r: 6, b: 8, l: 6 } : { t: 10, r: 10, b: 10, l: 10 },
     paper_bgcolor: 'transparent',
-    font: fontSpec,
-    legend: { orientation: 'v', x: 1.0, y: 0.5, font: { size: 10 } },
+    font: getFontSpec(),
+    legend: mob
+      ? { orientation: 'h', x: 0.5, xanchor: 'center', y: 0.0, yanchor: 'bottom', font: { size: 9.5 } }
+      : { orientation: 'v', x: 0.76, y: 0.5, font: { size: 10 } },
   }, plotCfg);
 }
 
@@ -718,6 +753,7 @@ function renderCategoryChart() {
     el.innerHTML = '<div class="empty" style="padding-top:95px;">No category spend data yet.</div>';
     return;
   }
+  const mob = isMobile();
   const ordered = [...cats].reverse();
   Plotly.newPlot(el, [{
     type: 'bar',
@@ -729,11 +765,12 @@ function renderCategoryChart() {
     marker: { color: '#20402F' },
     hovertemplate: '<b>%{y}</b><br>₹%{x:,.2f}<extra></extra>',
   }], {
-    margin: { t: 10, r: 22, b: 32, l: 118 },
+    margin: mob ? { t: 8, r: 14, b: 30, l: 84 } : { t: 10, r: 22, b: 32, l: 118 },
     paper_bgcolor: 'transparent',
     plot_bgcolor: 'transparent',
-    font: fontSpec,
-    xaxis: { gridcolor: '#ECEEE4', tickprefix: '₹' },
+    font: getFontSpec(),
+    xaxis: { gridcolor: '#ECEEE4', tickprefix: '₹', automargin: true, nticks: mob ? 4 : 6 },
+    yaxis: { automargin: true },
   }, plotCfg);
 }
 
@@ -1036,6 +1073,16 @@ fillSample('hdfc');
 renderKeys();
 renderAll();
 connectSSE();
+
+let _resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    renderTrendChart();
+    renderShareChart();
+    renderCategoryChart();
+  }, 180);
+});
 </script>
 </body>
 </html>

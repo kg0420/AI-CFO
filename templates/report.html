@@ -338,6 +338,7 @@
     display:grid;
     grid-template-columns:1fr 1fr;
     gap:22px;
+    min-width:0;
   }
   .chart-box{
     background:var(--paper);
@@ -345,6 +346,7 @@
     border-radius:4px;
     padding:16px;
     overflow:hidden;
+    min-width:0;
     break-inside:avoid;
     page-break-inside:avoid;
     position:relative;
@@ -589,7 +591,13 @@
   }
 
   @media (max-width:640px){
-    .chart-grid{ grid-template-columns:1fr; }
+    body{ padding:8px 8px 48px; }
+    .sheet{ padding:16px 12px; }
+    .kpi-grid{ grid-template-columns:1fr 1fr; gap:10px; }
+    .chart-grid{ grid-template-columns:1fr; gap:14px; }
+    .chart-box{ padding:12px 10px; }
+    .chart-inner{ height:300px; min-height:280px; }
+    .chart-box.wide .chart-inner{ height:320px; min-height:290px; }
     .head{ flex-direction:column; }
     .export-btn{ width:100%; justify-content:center; }
   }
@@ -919,6 +927,43 @@
 
   window.addEventListener('beforeprint', resizeChartsForPrint);
 
+  // ---- Mobile Plotly responsiveness (stops squished pies & clipped labels on phones) ----
+  function optimizeReportChartsForMobile() {
+    if (!window.Plotly) return;
+    const isMob = window.innerWidth <= 640;
+    document.querySelectorAll('.plotly-graph-div').forEach(function (gd) {
+      try {
+        const hasPie = Array.isArray(gd.data) && gd.data.some(tr => tr.type === 'pie');
+        if (isMob) {
+          const patch = {
+            'margin.l': hasPie ? 12 : 42,
+            'margin.r': hasPie ? 12 : 12,
+            'margin.t': 46,
+            'margin.b': hasPie ? 68 : 48,
+            'title.font.size': 13,
+            'font.size': 10,
+            'xaxis.automargin': true,
+            'yaxis.automargin': true,
+            'legend.orientation': 'h',
+            'legend.x': 0.5,
+            'legend.xanchor': 'center',
+            'legend.y': -0.22,
+          };
+          Plotly.relayout(gd, patch).then(() => Plotly.Plots.resize(gd)).catch(() => {});
+        } else {
+          Plotly.Plots.resize(gd);
+        }
+      } catch (e) {}
+    });
+  }
+
+  window.addEventListener('load', () => setTimeout(optimizeReportChartsForMobile, 250));
+  let _repResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(_repResizeTimer);
+    _repResizeTimer = setTimeout(optimizeReportChartsForMobile, 200);
+  });
+
   const chatHistoryTurns = [];
 
   async function sendMessage() {
@@ -1133,6 +1178,7 @@
 
       chartEl.innerHTML = fc.chart_html || '';
       execScripts(chartEl);
+      setTimeout(optimizeReportChartsForMobile, 120);
     } catch (e) {
       methodEl.textContent = 'Unavailable';
     }

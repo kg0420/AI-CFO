@@ -31,7 +31,7 @@ from sqlalchemy.orm import Session
 
 load_dotenv()
 
-from database import Base, SessionLocal, engine, get_db
+from database import Base, DB_BACKEND, IS_SQLITE, SessionLocal, engine, get_db
 from cfo_tools import make_cfo_tools
 from models import Expense, UpiApiKey, UpiTransaction, User
 from upi_tracker import (
@@ -97,6 +97,17 @@ async def pwa_service_worker():
         media_type="application/javascript",
         headers={"Service-Worker-Allowed": "/"},
     )
+
+
+@app.get("/api/health")
+async def api_health():
+    """Safe diagnostic endpoint to verify persistent DB backend on Render."""
+    return {
+        "ok": True,
+        "db_backend": DB_BACKEND,
+        "is_ephemeral_sqlite": bool(IS_SQLITE and os.environ.get("RENDER")),
+        "session_days": SESSION_DAYS,
+    }
 
 templates = Jinja2Templates(directory="templates")
 api_key = os.environ.get("GEMINI_API_KEY")
@@ -166,6 +177,7 @@ TEMP_UPLOAD_DIR.mkdir(
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "super-secret-default-key-change-this")
 ALGORITHM = "HS256"
+SESSION_DAYS = max(1, int(os.environ.get("SESSION_DAYS", "30")))
 
 # ADD THESE LINES INSTEAD:
 
@@ -273,15 +285,23 @@ async def login(
             context={"error": "Invalid username or password."}
         )
     
-    # Generate JWT Token using the canonical stored username
-    expire = datetime.now(timezone.utc) + timedelta(hours=12)
+    # Generate persistent JWT Token using the canonical stored username
+    expire = datetime.now(timezone.utc) + timedelta(days=SESSION_DAYS)
     to_encode = {"sub": user.username, "exp": expire}
     token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     
-    # Redirect to home and set secure HTTP-only cookie
+    # Redirect to home and set persistent HTTP-only cookie
     response = RedirectResponse(url="/", status_code=302)
     COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
-    response.set_cookie(key="access_token", value=token, httponly=True, max_age=43200, samesite="lax", secure=COOKIE_SECURE) # 12 hours
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        path="/",
+        httponly=True,
+        max_age=SESSION_DAYS * 86400,
+        samesite="lax",
+        secure=COOKIE_SECURE,
+    )
     return response
 
 @app.get("/logout")

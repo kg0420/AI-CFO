@@ -9,7 +9,17 @@ SQLALCHEMY_DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./data/users
 if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
     SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-connect_args = {"check_same_thread": False} if SQLALCHEMY_DATABASE_URL.startswith("sqlite") else {}
+IS_SQLITE = SQLALCHEMY_DATABASE_URL.startswith("sqlite")
+DB_BACKEND = "sqlite" if IS_SQLITE else "postgresql"
+
+if IS_SQLITE and os.environ.get("RENDER"):
+    print(
+        "[WARNING] Running on Render with local SQLite (ephemeral disk)! "
+        "All users, expenses, API keys, and UPI transactions will be wiped on every deploy/restart. "
+        "Set DATABASE_URL to a persistent PostgreSQL database in Render -> Environment."
+    )
+
+connect_args = {"check_same_thread": False} if IS_SQLITE else {}
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args)
 
